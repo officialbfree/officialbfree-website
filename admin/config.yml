@@ -56,6 +56,7 @@ collections:
                     widget: "list"
                     fields:
                       - { label: "Service", name: "name", widget: "string" }
+                      - { label: "Icon", name: "icon", widget: "image", required: false }
                       - { label: "Button", name: "action", widget: "string", default: "Play" }
                       - { label: "Link", name: "url", widget: "string" }
               - label: "Primary Button"

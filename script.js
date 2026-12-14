@@ -248,7 +248,8 @@ var SITE_CONTENT = null;
     for (var i = 0; i < L.services.length; i++) {
       var s = L.services[i];
       if (!filled(s.url)) continue;
-      rows += '<li class="listen-row"><span class="listen-service">' + s.name + '</span>' +
+      var ico = filled(s.icon) ? '<img class="listen-icon" src="' + s.icon + '" alt="" aria-hidden="true">' : "";
+      rows += '<li class="listen-row"><span class="listen-service">' + ico + s.name + '</span>' +
               '<a class="listen-btn" href="' + s.url + '"' + linkAttrs(s.url) + ">" +
               (s.action || "Play") + "</a></li>";
     }

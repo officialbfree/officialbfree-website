@@ -22,36 +22,43 @@
           "services": [
                 {
                       "name": "Apple Music",
+                      "icon": "assets/icons/apple-music.svg",
                       "action": "Play",
                       "url": "https://music.apple.com/us/album/know-what-im-saying-single/6808955480"
                 },
                 {
                       "name": "Spotify",
+                      "icon": "assets/icons/spotify.svg",
                       "action": "Play",
                       "url": "https://open.spotify.com/album/6cHhLosDZoTp5d8HGmo3RA"
                 },
                 {
                       "name": "YouTube Music",
+                      "icon": "assets/icons/youtube-music.svg",
                       "action": "Play",
                       "url": "https://music.youtube.com/playlist?list=OLAK5uy_nnxg_uHzSxqghGzxwGgWqdBBp1UeTUP6c"
                 },
                 {
                       "name": "Audiomack",
+                      "icon": "assets/icons/audiomack.svg",
                       "action": "Play",
                       "url": "https://audiomack.com/officialbfree/album/know-what-im-saying"
                 },
                 {
                       "name": "Deezer",
+                      "icon": "assets/icons/deezer.svg",
                       "action": "Play",
                       "url": "https://www.deezer.com/album/1071726832"
                 },
                 {
                       "name": "Qobuz",
+                      "icon": "assets/icons/music.svg",
                       "action": "Play",
                       "url": "https://open.qobuz.com/album/y6ufrww3chfca"
                 },
                 {
                       "name": "iTunes",
+                      "icon": "assets/icons/itunes.svg",
                       "action": "Download",
                       "url": "https://music.apple.com/us/album/6808955480?app=itunes"
                 }
