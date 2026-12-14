@@ -43,6 +43,21 @@ collections:
               - { label: "Hero Poster Image", name: "heroPoster", widget: "image" }
               - { label: "Headline", name: "headline", widget: "string" }
               - { label: "Hero Subhead", name: "subhead", widget: "string" }
+              - label: "Listen Block (under the carousel)"
+                name: "listen"
+                widget: "object"
+                fields:
+                  - { label: "Song Title", name: "title", widget: "string" }
+                  - { label: "Artists", name: "artists", widget: "string" }
+                  - { label: "Cover Image URL", name: "cover", widget: "string" }
+                  - { label: "Prompt", name: "prompt", widget: "string" }
+                  - label: "Services"
+                    name: "services"
+                    widget: "list"
+                    fields:
+                      - { label: "Service", name: "name", widget: "string" }
+                      - { label: "Button", name: "action", widget: "string", default: "Play" }
+                      - { label: "Link", name: "url", widget: "string" }
               - label: "Primary Button"
                 name: "ctaPrimary"
                 widget: "object"
@@ -74,14 +89,28 @@ collections:
             name: "store"
             widget: "object"
             fields:
+              - { label: "Store Video (YouTube ID)", name: "heroYoutubeId", widget: "string", required: false }
+              - label: "PayPal Checkout"
+                name: "paypal"
+                widget: "object"
+                fields:
+                  - { label: "PayPal Email (money goes here)", name: "business", widget: "string" }
+                  - { label: "Currency", name: "currency", widget: "string", default: "USD" }
+                  - { label: "Shipping (first item)", name: "shipping", widget: "string" }
+                  - { label: "Shipping (each extra item)", name: "shippingEachExtra", widget: "string" }
+                  - { label: "Thank-you page URL", name: "thanksUrl", widget: "string" }
+                  - { label: "Cancel URL", name: "cancelUrl", widget: "string" }
               - label: "Products"
                 name: "products"
                 widget: "list"
                 fields:
                   - { label: "Name", name: "name", widget: "string" }
                   - { label: "Price", name: "price", widget: "string" }
+                  - { label: "Category", name: "category", widget: "string", required: false }
+                  - { label: "Material", name: "material", widget: "string", required: false }
                   - { label: "Photo", name: "image", widget: "image" }
-                  - { label: "Buy Link", name: "buyLink", widget: "string" }
+                  - { label: "Sizes", name: "sizes", widget: "list", required: false }
+                  - { label: "Buy Link (leave blank to use PayPal)", name: "buyLink", widget: "string", required: false }
           - label: "About Page"
             name: "about"
             widget: "object"

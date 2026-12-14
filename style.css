@@ -386,6 +386,47 @@ a.is-todo, span.is-todo { pointer-events: none; }
 .hero-sound-toggle:hover { border-color: var(--accent); transform: scale(1.05); }
 .hero-sound-toggle.is-unmuted { border-color: var(--accent); }
 
+/* "Tap for sound" pill next to the round sound button */
+.hero-sound-prompt {
+  position: absolute;
+  right: calc(clamp(1.2rem, 4vw, 2.5rem) + 3.6rem);
+  bottom: clamp(1.2rem, 4vw, 2.5rem);
+  z-index: 5;
+  height: 3rem;
+  padding: 0 1.2rem;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  background: rgba(18, 16, 13, 0.6);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  animation: sound-pulse 2.2s ease-in-out infinite;
+}
+.hero-sound-prompt[hidden] { display: none; }
+.hero-sound-prompt:hover { background: rgba(18, 16, 13, 0.85); }
+@keyframes sound-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(227, 161, 76, 0.45); }
+  50%      { box-shadow: 0 0 0 10px rgba(227, 161, 76, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .hero-sound-prompt { animation: none; } }
+@media (max-width: 760px) {
+  .hero-sound-prompt {
+    bottom: auto;
+    right: clamp(1.2rem, 4vw, 2.5rem);
+    top: 5.5rem;
+  }
+  .hero-music .hero-sound-prompt { top: 1rem; }
+}
+
 /* Shorter background-video hero used on the Music page — same video
    mechanism as the home page, just not a full-viewport takeover. */
 .hero-music {
@@ -398,6 +439,67 @@ a.is-todo, span.is-todo { pointer-events: none; }
   margin-inline: auto;
   border-bottom: none;
 }
+
+/* ---------- listen block (home, under the marquee) ---------- */
+
+.listen {
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(3.5rem, 8vw, 6rem);
+  display: flex;
+  justify-content: center;
+}
+.listen[hidden] { display: none; }
+.listen-bg {
+  position: absolute;
+  inset: -40px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(40px) brightness(0.45) saturate(1.2);
+  transform: scale(1.1);
+}
+.listen-card {
+  position: relative;
+  width: min(440px, 90vw);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+  background: #fff;
+}
+.listen-cover { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; }
+.listen-panel { padding: 1.4rem 1.4rem 0.6rem; color: #111; text-align: center; }
+.listen-title { font-size: 1.35rem; font-weight: 800; line-height: 1.2; }
+.listen-artists { font-size: 0.95rem; color: #555; margin-top: 0.25rem; }
+.listen-prompt {
+  font-size: 0.78rem;
+  color: #888;
+  margin-top: 1.1rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid #e6e6e6;
+}
+.listen-list { list-style: none; text-align: left; }
+.listen-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 0.2rem;
+  border-bottom: 1px solid #ececec;
+}
+.listen-row:last-child { border-bottom: 0; }
+.listen-service { font-weight: 700; font-size: 1rem; color: #111; }
+.listen-btn {
+  min-width: 6.2rem;
+  text-align: center;
+  padding: 0.5rem 1rem;
+  border: 1px solid #cfcfcf;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #111;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+.listen-btn:hover { background: #111; border-color: #111; color: #fff; }
 
 /* ---------- marquee strip (home) ---------- */
 
@@ -662,6 +764,7 @@ a.stream-link:hover {
   gap: clamp(2rem, 5vw, 3.5rem);
   align-items: start;
 }
+.catalog-layout.no-filters { grid-template-columns: 1fr; }
 
 .catalog-filters {
   display: flex;
@@ -743,6 +846,30 @@ a.product-media:hover img { transform: scale(1.04); }
   transition: color 0.2s, border-color 0.2s;
 }
 a.product-buy:hover { color: var(--accent); border-color: var(--accent); }
+
+/* Size picker + Buy with PayPal */
+.product-buybox { margin-top: 0.9rem; display: flex; flex-direction: column; gap: 0.7rem; }
+.size-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.size-chip { position: relative; cursor: pointer; }
+.size-chip input { position: absolute; opacity: 0; pointer-events: none; }
+.size-chip span {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 2.6rem; height: 2.3rem; padding: 0 0.6rem;
+  border: 1px solid var(--line); border-radius: 4px;
+  font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+.size-chip:hover span { border-color: var(--text); }
+.size-chip input:checked + span { background: var(--text); color: var(--bg); border-color: var(--text); }
+.size-chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.paypal-buy { width: 100%; justify-content: center; }
+.size-hint { font-size: 0.8rem; color: var(--accent); }
+.order-thanks {
+  border: 1px solid var(--accent);
+  padding: 1rem 1.2rem;
+  margin-bottom: 1.6rem;
+  font-size: 0.95rem;
+}
 
 /* ---------- about page ---------- */
 

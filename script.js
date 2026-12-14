@@ -159,7 +159,11 @@ var SITE_CONTENT = null;
       if (v && values.indexOf(v) === -1) values.push(v);
     }
     if (values.length < 2) {
+      // Only one category: no filter menu, products use the full width.
       filtersEl.innerHTML = "";
+      filtersEl.hidden = true;
+      var lay = filtersEl.closest(".catalog-layout");
+      if (lay) lay.classList.add("no-filters");
       return;
     }
 
@@ -225,6 +229,7 @@ var SITE_CONTENT = null;
       var group = '<div class="marquee-group">' + phrase + phrase + phrase + "</div>";
       marquee.innerHTML = group + '<div class="marquee-group" aria-hidden="true">' + phrase + phrase + phrase + "</div>";
     }
+    renderListen();
   }
 
   var PLATFORM_LABELS = {
@@ -233,6 +238,34 @@ var SITE_CONTENT = null;
     youtube: "YouTube",
     soundcloud: "SoundCloud"
   };
+
+  function renderListen() {
+    var box = byId("listen");
+    var L = SITE_CONTENT.home && SITE_CONTENT.home.listen;
+    if (!box || !L || !L.services || !L.services.length) return;
+
+    var rows = "";
+    for (var i = 0; i < L.services.length; i++) {
+      var s = L.services[i];
+      if (!filled(s.url)) continue;
+      rows += '<li class="listen-row"><span class="listen-service">' + s.name + '</span>' +
+              '<a class="listen-btn" href="' + s.url + '"' + linkAttrs(s.url) + ">" +
+              (s.action || "Play") + "</a></li>";
+    }
+
+    box.innerHTML =
+      '<div class="listen-bg" style="background-image:url(\'' + L.cover + '\')" aria-hidden="true"></div>' +
+      '<div class="listen-card reveal">' +
+        '<img class="listen-cover" src="' + L.cover + '" alt="' + L.title + ' cover art" loading="lazy">' +
+        '<div class="listen-panel">' +
+          '<h2 class="listen-title">' + L.title + "</h2>" +
+          '<p class="listen-artists">' + L.artists + "</p>" +
+          '<p class="listen-prompt">' + (L.prompt || "Choose music service") + "</p>" +
+          '<ul class="listen-list">' + rows + "</ul>" +
+        "</div>" +
+      "</div>";
+    box.hidden = false;
+  }
 
   function renderMusic() {
     var m = SITE_CONTENT.music;
@@ -312,18 +345,69 @@ var SITE_CONTENT = null;
     }
   }
 
+  /* Builds a PayPal checkout link (PayPal "Buy Now"). PayPal asks the
+     buyer for their shipping address, the money goes to the PayPal
+     account in store.paypal.business, and you get an order email with
+     the size and address so you can ship it. */
+  function paypalLink(pp, p, size) {
+    var amount = String(p.price).replace(/[^0-9.]/g, "");
+    var q = {
+      cmd: "_xclick",
+      business: pp.business,
+      item_name: p.name + " - Size " + size,
+      amount: amount,
+      currency_code: pp.currency || "USD",
+      quantity: 1,
+      undefined_quantity: 1,
+      shipping: pp.shipping || "0",
+      shipping2: pp.shippingEachExtra || pp.shipping || "0",
+      no_shipping: 2,
+      on0: "Size",
+      os0: size,
+      "return": pp.thanksUrl || "",
+      cancel_return: pp.cancelUrl || "",
+      rm: 1
+    };
+    var parts = [];
+    for (var k in q) {
+      if (q.hasOwnProperty(k) && q[k] !== "") parts.push(k + "=" + encodeURIComponent(q[k]));
+    }
+    return "https://www.paypal.com/cgi-bin/webscr?" + parts.join("&");
+  }
+
   function renderStore() {
     var grid = byId("product-grid");
     if (!grid) return;
 
+    var pp = SITE_CONTENT.store.paypal;
+    var paypalOn = pp && filled(pp.business);
     var products = SITE_CONTENT.store.products;
     var cards = "";
     for (var i = 0; i < products.length; i++) {
       var p = products[i];
-      var name = filled(p.name) ? p.name : p.name;
+      var hasSizes = p.sizes && p.sizes.length;
       var live = filled(p.buyLink);
+      var sellsViaPaypal = !live && paypalOn && hasSizes;
       var media = '<img src="' + p.image + '" alt="' + (filled(p.name) ? p.name : "Product photo") +
                   '" loading="lazy">';
+
+      var buy = "";
+      if (live) {
+        buy = '<a class="product-buy" href="' + p.buyLink + '"' + linkAttrs(p.buyLink) + '>Buy <span aria-hidden="true">&#8599;</span></a>';
+      } else if (sellsViaPaypal) {
+        var chips = "";
+        for (var s = 0; s < p.sizes.length; s++) {
+          chips += '<label class="size-chip"><input type="radio" name="size-' + i + '" value="' + p.sizes[s] + '">' +
+                   "<span>" + p.sizes[s] + "</span></label>";
+        }
+        buy = '<div class="product-buybox" data-index="' + i + '">' +
+                '<div class="size-chips" role="radiogroup" aria-label="Size">' + chips + "</div>" +
+                '<button type="button" class="btn btn-primary paypal-buy">Buy with PayPal</button>' +
+                '<p class="size-hint" hidden>Pick a size first</p>' +
+              "</div>";
+      } else {
+        buy = '<span class="product-buy is-todo">Buy &mdash; add checkout link</span>';
+      }
 
       cards +=
         '<article class="product reveal" data-filter="' + (filled(p.category) ? p.category : "") + '">' +
@@ -331,16 +415,39 @@ var SITE_CONTENT = null;
             ? '<a class="product-media" href="' + p.buyLink + '"' + linkAttrs(p.buyLink) + ">" + media + "</a>"
             : '<div class="product-media">' + media + "</div>") +
           '<div class="product-row">' +
-            '<h3 class="product-name' + (filled(p.name) ? "" : " is-todo") + '">' + name + "</h3>" +
+            '<h3 class="product-name' + (filled(p.name) ? "" : " is-todo") + '">' + p.name + "</h3>" +
             '<p class="product-price' + (filled(p.price) ? "" : " is-todo") + '">' + p.price + "</p>" +
           "</div>" +
-          (live
-            ? '<a class="product-buy" href="' + p.buyLink + '"' + linkAttrs(p.buyLink) + '>Buy <span aria-hidden="true">&#8599;</span></a>'
-            : '<span class="product-buy is-todo">Buy &mdash; add checkout link</span>') +
+          buy +
         "</article>";
     }
     grid.innerHTML = cards;
     initCatalogFilter("store-filters", "product-grid", ".product");
+
+    // Buy with PayPal: needs a size, then opens PayPal checkout in a new tab.
+    var boxes = grid.querySelectorAll(".product-buybox");
+    for (var b = 0; b < boxes.length; b++) {
+      (function (box) {
+        var prod = products[+box.getAttribute("data-index")];
+        var hint = box.querySelector(".size-hint");
+        box.addEventListener("change", function () { hint.hidden = true; });
+        box.querySelector(".paypal-buy").addEventListener("click", function () {
+          var picked = box.querySelector("input:checked");
+          if (!picked) { hint.hidden = false; return; }
+          window.open(paypalLink(pp, prod, picked.value), "_blank", "noopener");
+        });
+      })(boxes[b]);
+    }
+
+    // Thank-you note when PayPal sends the buyer back after paying.
+    if (/[?&]order=thanks/.test(window.location.search)) {
+      var note = document.createElement("div");
+      note.className = "order-thanks";
+      note.innerHTML = "<strong>Order received &mdash; thank you!</strong> " +
+        "PayPal is emailing you a receipt. Your order ships soon.";
+      var layout = grid.closest(".catalog-layout") || grid;
+      layout.parentNode.insertBefore(note, layout);
+    }
   }
 
   function renderAbout() {
@@ -432,6 +539,90 @@ var SITE_CONTENT = null;
     }
   }
 
+  /* ---------- hero sound ----------
+     Every browser blocks a website from playing sound before the visitor
+     has tapped, clicked or pressed a key on the page, so the background
+     video always starts muted. What this does:
+       - shows a "Tap for sound" button on the video
+       - the visitor's FIRST tap/click/keypress anywhere on the page turns
+         the sound on automatically
+       - the round button still mutes/unmutes, and if someone mutes, that
+         choice is remembered on the other pages too. */
+  var SOUND_KEY = "bfree-sound";
+  function soundPref() { try { return localStorage.getItem(SOUND_KEY); } catch (e) { return null; } }
+  function setSoundPref(v) { try { localStorage.setItem(SOUND_KEY, v); } catch (e) {} }
+
+  function setupHeroSound(iframe, toggle) {
+    if (!iframe || !toggle) return;
+    var icon = toggle.querySelector(".hero-sound-icon");
+    var muted = true;
+
+    var send = function (func, args) {
+      if (!iframe.contentWindow) return;
+      iframe.contentWindow.postMessage(JSON.stringify({ event: "command", func: func, args: args || [] }), "*");
+    };
+
+    var prompt = document.createElement("button");
+    prompt.type = "button";
+    prompt.className = "hero-sound-prompt";
+    prompt.innerHTML = '<span aria-hidden="true">&#128266;</span> Tap for sound';
+    toggle.parentNode.insertBefore(prompt, toggle);
+
+    function apply(nextMuted) {
+      muted = nextMuted;
+      if (muted) {
+        send("mute");
+      } else {
+        send("unMute");
+        send("setVolume", [100]);
+        send("playVideo");
+      }
+      toggle.classList.toggle("is-unmuted", !muted);
+      toggle.setAttribute("aria-pressed", String(!muted));
+      toggle.setAttribute("aria-label", muted ? "Unmute background video" : "Mute background video");
+      if (icon) icon.innerHTML = muted ? "&#128263;" : "&#128266;";
+      prompt.hidden = !muted || soundPref() === "off";
+    }
+
+    function isSoundControl(el) {
+      return el && el.closest && el.closest(".hero-sound-toggle, .hero-sound-prompt");
+    }
+    function onFirstGesture(e) {
+      if (e && isSoundControl(e.target)) return;
+      disarm();
+      if (muted) apply(false);
+    }
+    function disarm() {
+      document.removeEventListener("click", onFirstGesture, true);
+      document.removeEventListener("keydown", onFirstGesture, true);
+    }
+
+    toggle.addEventListener("click", function () {
+      disarm();
+      var next = !muted;
+      setSoundPref(next ? "off" : "on");
+      apply(next);
+    });
+    prompt.addEventListener("click", function () {
+      disarm();
+      setSoundPref("on");
+      apply(false);
+    });
+
+    // If the visitor taps before the player finishes loading, re-send
+    // the unmute once it's ready.
+    iframe.addEventListener("load", function () {
+      setTimeout(function () { if (!muted) apply(false); }, 1200);
+    });
+
+    if (soundPref() === "off") {
+      prompt.hidden = true;
+    } else {
+      document.addEventListener("click", onFirstGesture, true);
+      document.addEventListener("keydown", onFirstGesture, true);
+    }
+  }
+
   /* Builds the muted/looping YouTube background embed for the home hero,
      using the video ID set in content.json (home.heroYoutubeId). If that
      field is blank, the poster image just stays put.
@@ -463,24 +654,7 @@ var SITE_CONTENT = null;
     iframe.setAttribute("tabindex", "-1");
     wrap.appendChild(iframe);
 
-    var toggle = byId("hero-sound-toggle");
-    var icon = byId("hero-sound-icon") || (toggle && toggle.querySelector(".hero-sound-icon"));
-    if (!toggle) return;
-
-    var muted = true;
-    var sendCommand = function (func) {
-      if (!iframe.contentWindow) return;
-      iframe.contentWindow.postMessage(JSON.stringify({ event: "command", func: func, args: [] }), "*");
-    };
-
-    toggle.addEventListener("click", function () {
-      muted = !muted;
-      sendCommand(muted ? "mute" : "unMute");
-      toggle.classList.toggle("is-unmuted", !muted);
-      toggle.setAttribute("aria-pressed", String(!muted));
-      toggle.setAttribute("aria-label", muted ? "Unmute background video" : "Mute background video");
-      if (icon) icon.innerHTML = muted ? "&#128263;" : "&#128266;";
-    });
+    setupHeroSound(iframe, byId("hero-sound-toggle"));
   }
 
   /* Same idea as renderHeroVideo() above, but for the shorter background
@@ -511,24 +685,7 @@ var SITE_CONTENT = null;
     iframe.setAttribute("tabindex", "-1");
     wrap.appendChild(iframe);
 
-    var toggle = byId("hero-sound-toggle-music");
-    if (!toggle) return;
-    var icon = toggle.querySelector(".hero-sound-icon");
-
-    var muted = true;
-    var sendCommand = function (func) {
-      if (!iframe.contentWindow) return;
-      iframe.contentWindow.postMessage(JSON.stringify({ event: "command", func: func, args: [] }), "*");
-    };
-
-    toggle.addEventListener("click", function () {
-      muted = !muted;
-      sendCommand(muted ? "mute" : "unMute");
-      toggle.classList.toggle("is-unmuted", !muted);
-      toggle.setAttribute("aria-pressed", String(!muted));
-      toggle.setAttribute("aria-label", muted ? "Unmute background video" : "Mute background video");
-      if (icon) icon.innerHTML = muted ? "&#128263;" : "&#128266;";
-    });
+    setupHeroSound(iframe, byId("hero-sound-toggle-music"));
   }
 
   /* Same idea again, for the Store page background video
@@ -555,24 +712,7 @@ var SITE_CONTENT = null;
     iframe.setAttribute("tabindex", "-1");
     wrap.appendChild(iframe);
 
-    var toggle = byId("hero-sound-toggle-store");
-    if (!toggle) return;
-    var icon = toggle.querySelector(".hero-sound-icon");
-
-    var muted = true;
-    var sendCommand = function (func) {
-      if (!iframe.contentWindow) return;
-      iframe.contentWindow.postMessage(JSON.stringify({ event: "command", func: func, args: [] }), "*");
-    };
-
-    toggle.addEventListener("click", function () {
-      muted = !muted;
-      sendCommand(muted ? "mute" : "unMute");
-      toggle.classList.toggle("is-unmuted", !muted);
-      toggle.setAttribute("aria-pressed", String(!muted));
-      toggle.setAttribute("aria-label", muted ? "Unmute background video" : "Mute background video");
-      if (icon) icon.innerHTML = muted ? "&#128263;" : "&#128266;";
-    });
+    setupHeroSound(iframe, byId("hero-sound-toggle-store"));
   }
 
   function init() {

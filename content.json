@@ -14,6 +14,49 @@
     "heroPoster": "assets/hero-poster.jpg",
     "headline": "B Free",
     "subhead": "",
+    "listen": {
+          "title": "Know What I'm Saying",
+          "artists": "B Free, Kid Vishis, Prod By Bert",
+          "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/20/b8/78/20b8785f-e9cf-6586-a7b5-7d2da2306331/474781.jpg/1200x1200bf-60.jpg",
+          "prompt": "Choose music service",
+          "services": [
+                {
+                      "name": "Apple Music",
+                      "action": "Play",
+                      "url": "https://music.apple.com/us/album/know-what-im-saying-single/6808955480"
+                },
+                {
+                      "name": "Spotify",
+                      "action": "Play",
+                      "url": "https://open.spotify.com/album/6cHhLosDZoTp5d8HGmo3RA"
+                },
+                {
+                      "name": "YouTube Music",
+                      "action": "Play",
+                      "url": "https://music.youtube.com/playlist?list=OLAK5uy_nnxg_uHzSxqghGzxwGgWqdBBp1UeTUP6c"
+                },
+                {
+                      "name": "Audiomack",
+                      "action": "Play",
+                      "url": "https://audiomack.com/officialbfree/album/know-what-im-saying"
+                },
+                {
+                      "name": "Deezer",
+                      "action": "Play",
+                      "url": "https://www.deezer.com/album/1071726832"
+                },
+                {
+                      "name": "Qobuz",
+                      "action": "Play",
+                      "url": "https://open.qobuz.com/album/y6ufrww3chfca"
+                },
+                {
+                      "name": "iTunes",
+                      "action": "Download",
+                      "url": "https://music.apple.com/us/album/6808955480?app=itunes"
+                }
+          ]
+    },
     "ctaPrimary": { "label": "Listen now", "href": "music.html" },
     "ctaSecondary": { "label": "Shop", "href": "store.html" }
   },
@@ -72,10 +115,43 @@
   },
   "store": {
     "heroYoutubeId": "lWAsoFatIo0",
+    "paypal": {
+      "business": "officialbfree@gmail.com",
+      "currency": "USD",
+      "shipping": "6.00",
+      "shippingEachExtra": "2.00",
+      "thanksUrl": "https://officialbfree.com/store.html?order=thanks",
+      "cancelUrl": "https://officialbfree.com/store.html"
+    },
     "products": [
-      { "name": "Play 4 Keeps Tee", "price": "$30", "category": "Apparel", "material": "100% Cotton", "image": "assets/play-4-keeps-tee.png", "buyLink": "[FILL IN: checkout link]" },
-      { "name": "[FILL IN: Product name]", "price": "[FILL IN: $0]", "category": "Apparel", "image": "assets/product-2.jpg", "buyLink": "[FILL IN: checkout link]" },
-      { "name": "[FILL IN: Product name]", "price": "[FILL IN: $0]", "category": "Headwear", "image": "assets/product-3.jpg", "buyLink": "[FILL IN: checkout link]" }
+      {
+        "name": "Play 4 Keeps Tee (Black)",
+        "price": "$30",
+        "category": "Apparel",
+        "material": "100% Cotton",
+        "image": "assets/play-4-keeps-tee-black.png",
+        "sizes": [
+          "S",
+          "M",
+          "L",
+          "XL",
+          "XXL"
+        ]
+      },
+      {
+        "name": "Play 4 Keeps Tee (White)",
+        "price": "$30",
+        "category": "Apparel",
+        "material": "100% Cotton",
+        "image": "assets/play-4-keeps-tee.png",
+        "sizes": [
+          "S",
+          "M",
+          "L",
+          "XL",
+          "XXL"
+        ]
+      }
     ]
   },
   "about": {
