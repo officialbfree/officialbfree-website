@@ -39,6 +39,12 @@
                       "url": "https://music.youtube.com/playlist?list=OLAK5uy_nnxg_uHzSxqghGzxwGgWqdBBp1UeTUP6c"
                 },
                 {
+                      "name": "SoundCloud",
+                      "icon": "assets/icons/soundcloud.svg",
+                      "action": "Play",
+                      "url": "https://soundcloud.com/officialbfree/know-what-im-saying"
+                },
+                {
                       "name": "Audiomack",
                       "icon": "assets/icons/audiomack.svg",
                       "action": "Play",
