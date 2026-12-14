@@ -865,6 +865,7 @@ a.product-buy:hover { color: var(--accent); border-color: var(--accent); }
 .size-chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
 .paypal-buy { width: 100%; justify-content: center; }
 .size-hint { font-size: 0.8rem; color: var(--accent); }
+.product-note { margin-top: 0.35rem; font-size: 0.78rem; color: var(--accent); letter-spacing: 0.02em; }
 .order-thanks {
   border: 1px solid var(--accent);
   padding: 1rem 1.2rem;

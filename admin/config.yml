@@ -109,6 +109,7 @@ collections:
                   - { label: "Name", name: "name", widget: "string" }
                   - { label: "Price", name: "price", widget: "string" }
                   - { label: "Category", name: "category", widget: "string", required: false }
+                  - { label: "Note under price (e.g. Pre-order)", name: "note", widget: "string", required: false }
                   - { label: "Material", name: "material", widget: "string", required: false }
                   - { label: "Photo", name: "image", widget: "image" }
                   - { label: "Sizes", name: "sizes", widget: "list", required: false }

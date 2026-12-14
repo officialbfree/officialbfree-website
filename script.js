@@ -420,6 +420,7 @@ var SITE_CONTENT = null;
             '<h3 class="product-name' + (filled(p.name) ? "" : " is-todo") + '">' + p.name + "</h3>" +
             '<p class="product-price' + (filled(p.price) ? "" : " is-todo") + '">' + p.price + "</p>" +
           "</div>" +
+          (filled(p.note) ? '<p class="product-note">' + p.note + "</p>" : "") +
           buy +
         "</article>";
     }
