@@ -113,6 +113,16 @@ collections:
                   - { label: "Material", name: "material", widget: "string", required: false }
                   - { label: "Photo", name: "image", widget: "image" }
                   - { label: "Sizes", name: "sizes", widget: "list", required: false }
+                  - label: "Stock left per size (0 = sold out)"
+                    name: "stock"
+                    widget: "object"
+                    required: false
+                    fields:
+                      - { label: "S", name: "S", widget: "number", value_type: "int", required: false }
+                      - { label: "M", name: "M", widget: "number", value_type: "int", required: false }
+                      - { label: "L", name: "L", widget: "number", value_type: "int", required: false }
+                      - { label: "XL", name: "XL", widget: "number", value_type: "int", required: false }
+                      - { label: "XXL", name: "XXL", widget: "number", value_type: "int", required: false }
                   - { label: "Shipping override (first item)", name: "shipping", widget: "string", required: false }
                   - { label: "Shipping override (each extra)", name: "shippingEachExtra", widget: "string", required: false }
                   - { label: "Buy Link (leave blank to use PayPal)", name: "buyLink", widget: "string", required: false }

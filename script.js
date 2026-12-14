@@ -359,6 +359,17 @@ var SITE_CONTENT = null;
      Sales tax (store.paypal.taxRate %) is added on the item subtotal. */
 
   var CART_KEY = "bfree-cart";
+  // Stock per size comes from the product's "stock" in content.json.
+  // A product without "stock" is treated as unlimited (e.g. stickers).
+  function stockOf(p, size) {
+    if (!p.stock) return Infinity;
+    var n = p.stock[size || "ONE"];
+    return typeof n === "number" ? n : Infinity;
+  }
+  function inCart(cart, idx, size) {
+    for (var c = 0; c < cart.length; c++) if (cart[c].i === idx && cart[c].s === size) return cart[c].q;
+    return 0;
+  }
   function money(n) { return "$" + (Math.round(n * 100) / 100).toFixed(2); }
   function priceOf(p) { return parseFloat(String(p.price).replace(/[^0-9.]/g, "")) || 0; }
   function loadCart() {
@@ -441,14 +452,20 @@ var SITE_CONTENT = null;
       if (live) {
         buy = '<a class="product-buy" href="' + p.buyLink + '"' + linkAttrs(p.buyLink) + '>Buy <span aria-hidden="true">&#8599;</span></a>';
       } else if (paypalOn) {
-        var chips = "";
+        var chips = "", anyLeft = !hasSizes;
         for (var s = 0; hasSizes && s < p.sizes.length; s++) {
-          chips += '<label class="size-chip"><input type="radio" name="size-' + i + '" value="' + p.sizes[s] + '">' +
+          var out = stockOf(p, p.sizes[s]) <= 0;
+          if (!out) anyLeft = true;
+          chips += '<label class="size-chip' + (out ? " is-sold-out" : "") + '"' +
+                   (out ? ' title="Sold out"' : "") + '><input type="radio" name="size-' + i + '" value="' + p.sizes[s] + '"' +
+                   (out ? " disabled" : "") + ">" +
                    "<span>" + p.sizes[s] + "</span></label>";
         }
         buy = '<div class="product-buybox" data-index="' + i + '">' +
                 (hasSizes ? '<div class="size-chips" role="radiogroup" aria-label="Size">' + chips + "</div>" : "") +
-                '<button type="button" class="btn btn-primary add-to-cart">Add to cart</button>' +
+                (anyLeft
+                  ? '<button type="button" class="btn btn-primary add-to-cart">Add to cart</button>'
+                  : '<button type="button" class="btn btn-primary add-to-cart" disabled>Sold out</button>') +
                 '<p class="size-hint" hidden>Pick a size first</p>' +
               "</div>";
       } else {
@@ -481,6 +498,10 @@ var SITE_CONTENT = null;
         if (products[x].name === c.n) { c.i = x; return true; }
       }
       return false;
+    }).filter(function (c) {
+      var left = stockOf(products[c.i], c.s);
+      if (c.q > left) c.q = left;
+      return c.q > 0;
     });
 
     if (/[?&]order=thanks/.test(window.location.search)) {
@@ -561,7 +582,7 @@ var SITE_CONTENT = null;
       if (!b) return;
       var k = +b.closest(".cart-item").getAttribute("data-k");
       var a = b.getAttribute("data-a");
-      if (a === "inc") cart[k].q++;
+      if (a === "inc" && cart[k].q < stockOf(products[cart[k].i], cart[k].s)) cart[k].q++;
       if (a === "dec") cart[k].q--;
       if (a === "rm" || cart[k].q < 1) cart.splice(k, 1);
       saveCart(cart); draw();
@@ -574,12 +595,23 @@ var SITE_CONTENT = null;
         var prod = products[idx];
         var hint = box.querySelector(".size-hint");
         var btn = box.querySelector(".add-to-cart");
-        box.addEventListener("change", function () { hint.hidden = true; });
+        box.addEventListener("change", function () {
+          var pk = box.querySelector("input:checked");
+          var left = pk ? stockOf(prod, pk.value) : Infinity;
+          if (left <= 3) { hint.textContent = "Only " + left + " left in " + pk.value; hint.hidden = false; }
+          else hint.hidden = true;
+        });
         btn.addEventListener("click", function () {
           var needsSize = prod.sizes && prod.sizes.length;
           var picked = box.querySelector("input:checked");
-          if (needsSize && !picked) { hint.hidden = false; return; }
+          if (needsSize && !picked) { hint.textContent = "Pick a size first"; hint.hidden = false; return; }
           var size = picked ? picked.value : "";
+          var left = stockOf(prod, size);
+          if (inCart(cart, idx, size) >= left) {
+            hint.textContent = "That's all we have" + (size ? " in " + size : "") + ". It's in your cart.";
+            hint.hidden = false;
+            return;
+          }
           var found = null;
           for (var c = 0; c < cart.length; c++) if (cart[c].i === idx && cart[c].s === size) found = cart[c];
           if (found) found.q++; else cart.push({ i: idx, n: prod.name, s: size, q: 1 });

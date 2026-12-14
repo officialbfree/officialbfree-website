@@ -150,7 +150,14 @@
           "L",
           "XL",
           "XXL"
-        ]
+        ],
+        "stock": {
+          "S": 1,
+          "M": 2,
+          "L": 0,
+          "XL": 0,
+          "XXL": 0
+        }
       },
       {
         "name": "Play 4 Keeps Tee (White)",
@@ -164,7 +171,14 @@
           "L",
           "XL",
           "XXL"
-        ]
+        ],
+        "stock": {
+          "S": 4,
+          "M": 3,
+          "L": 3,
+          "XL": 2,
+          "XXL": 0
+        }
       },
       {
         "name": "Sticker Pack (All 5)",
