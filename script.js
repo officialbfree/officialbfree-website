@@ -361,6 +361,7 @@ var SITE_CONTENT = null;
       undefined_quantity: 1,
       shipping: pp.shipping || "0",
       shipping2: pp.shippingEachExtra || pp.shipping || "0",
+      tax_rate: pp.taxRate || "",
       no_shipping: 2,
       on0: "Size",
       os0: size,

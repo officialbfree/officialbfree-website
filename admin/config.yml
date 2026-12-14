@@ -98,6 +98,7 @@ collections:
                   - { label: "Currency", name: "currency", widget: "string", default: "USD" }
                   - { label: "Shipping (first item)", name: "shipping", widget: "string" }
                   - { label: "Shipping (each extra item)", name: "shippingEachExtra", widget: "string" }
+                  - { label: "Sales tax % (e.g. 6)", name: "taxRate", widget: "string", required: false }
                   - { label: "Thank-you page URL", name: "thanksUrl", widget: "string" }
                   - { label: "Cancel URL", name: "cancelUrl", widget: "string" }
               - label: "Products"

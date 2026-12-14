@@ -118,8 +118,9 @@
     "paypal": {
       "business": "officialbfree@gmail.com",
       "currency": "USD",
-      "shipping": "6.00",
+      "shipping": "8.00",
       "shippingEachExtra": "2.00",
+      "taxRate": "6",
       "thanksUrl": "https://officialbfree.com/store.html?order=thanks",
       "cancelUrl": "https://officialbfree.com/store.html"
     },
