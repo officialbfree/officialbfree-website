@@ -167,8 +167,8 @@
         ]
       },
       {
-        "name": "Sticker Pack (All 5)",
-        "price": "$18",
+        "name": "Sticker Pack (All 4)",
+        "price": "$15",
         "category": "Stickers",
         "image": "assets/sticker-pack.png",
         "shipping": "2.00",
@@ -203,14 +203,6 @@
         "price": "$5",
         "category": "Stickers",
         "image": "assets/sticker-3-day.png",
-        "shipping": "2.00",
-        "shippingEachExtra": "0.00"
-      },
-      {
-        "name": "Play 4 Keeps Fireball Sticker",
-        "price": "$5",
-        "category": "Stickers",
-        "image": "assets/sticker-play-4-keeps-fireball.png",
         "shipping": "2.00",
         "shippingEachExtra": "0.00"
       }
