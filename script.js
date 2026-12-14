@@ -588,6 +588,249 @@ var SITE_CONTENT = null;
     draw();
   }
 
+  function renderAbout() {
+    var a = SITE_CONTENT.about;
+
+    var bio = byId("about-bio");
+    if (bio) bio.textContent = a.bio;
+
+    var bioPhoto = byId("bio-photo");
+    if (bioPhoto && filled(a.bioPhoto)) {
+      bioPhoto.innerHTML = '<img src="' + a.bioPhoto + '" alt="' + SITE_CONTENT.artistName + '">';
+      // Polaroid scans keep their whole white frame instead of being cropped.
+      if (/polaroid/i.test(a.bioPhoto)) bioPhoto.classList.add("is-polaroid");
+      bioPhoto.hidden = false;
+      bioPhoto.parentNode.classList.add("has-photo");
+    }
+
+    var press = byId("press-grid");
+    if (press) {
+      var photos = "";
+      for (var j = 0; j < a.pressPhotos.length; j++) {
+        // Each photo opens full size in a new tab so press can save it.
+        photos += '<figure class="press-photo reveal' + (/polaroid/i.test(a.pressPhotos[j]) ? " is-polaroid" : "") +
+                  '"><a href="' + a.pressPhotos[j] +
+                  '" target="_blank" rel="noopener"><img src="' + a.pressPhotos[j] +
+                  '" alt="' + SITE_CONTENT.artistName + " press photo " + (j + 1) + '" loading="lazy"></a></figure>';
+      }
+      press.innerHTML = photos;
+      // Wide (landscape) photos get a full-width spot instead of a vertical crop.
+      var imgs = press.querySelectorAll("img");
+      for (var k = 0; k < imgs.length; k++) {
+        (function (img) {
+          function check() {
+            if (img.naturalWidth > img.naturalHeight) img.closest(".press-photo").classList.add("is-wide");
+          }
+          if (img.complete && img.naturalWidth) check(); else img.addEventListener("load", check);
+        })(imgs[k]);
+      }
+    }
+
+    var email = byId("booking-email");
+    if (email) {
+      // Booking button sends visitors to the Contact page form.
+      // Button text comes from about.booking.contactLabel in content.json.
+      var label = filled(a.booking.contactLabel) ? a.booking.contactLabel : "Get in touch";
+      email.innerHTML = '<a class="btn btn-primary" href="contact.html">' + label +
+                        ' <span aria-hidden="true">&rarr;</span></a>';
+    }
+
+    var handles = byId("booking-handles");
+    if (handles) {
+      var rows = "";
+      var b = a.booking;
+      if (filled(b.instagram)) rows += '<li><span class="handle-label">Instagram</span><span>' + b.instagram + "</span></li>";
+      if (filled(b.tiktok))    rows += '<li><span class="handle-label">TikTok</span><span>' + b.tiktok + "</span></li>";
+      if (filled(b.youtube))   rows += '<li><span class="handle-label">YouTube</span><a href="' + b.youtube + '"' + linkAttrs(b.youtube) + ">Channel <span aria-hidden=\"true\">&#8599;</span></a></li>";
+      handles.innerHTML = rows;
+    }
+
+    var epk = byId("epk-button");
+    if (epk) {
+      epk.setAttribute("href", a.epkDownload);
+      // Hide the EPK button until the PDF is actually uploaded, so it never 404s.
+      var row = epk.closest(".epk-row") || epk;
+      row.hidden = true;
+      if (filled(a.epkDownload)) {
+        fetch(a.epkDownload, { method: "HEAD" })
+          .then(function (r) { if (r.ok) row.hidden = false; })
+          .catch(function () {});
+      }
+    }
+  }
+
+  function setupReveals() {
+    var nodes = document.querySelectorAll(".reveal");
+    if (!("IntersectionObserver" in window)) {
+      for (var i = 0; i < nodes.length; i++) nodes[i].classList.add("in");
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      for (var i = 0; i < entries.length; i++) {
+        if (entries[i].isIntersecting) {
+          entries[i].target.classList.add("in");
+          io.unobserve(entries[i].target);
+        }
+      }
+    }, { threshold: 0.12, rootMargin: "0px 0px -5% 0px" });
+
+    for (var j = 0; j < nodes.length; j++) {
+      nodes[j].style.transitionDelay = (j % 4) * 70 + "ms";
+      io.observe(nodes[j]);
+    }
+  }
+
+  /* ---------- hero sound ----------
+     Every browser blocks a website from playing sound before the visitor
+     has tapped, clicked or pressed a key on the page, so the background
+     video always starts muted. What this does:
+       - shows a "Tap for sound" button on the video
+       - the visitor's FIRST tap/click/keypress anywhere on the page turns
+         the sound on automatically
+       - the round button still mutes/unmutes, and if someone mutes, that
+         choice is remembered on the other pages too. */
+  var SOUND_KEY = "bfree-sound";
+  function soundPref() { try { return localStorage.getItem(SOUND_KEY); } catch (e) { return null; } }
+  function setSoundPref(v) { try { localStorage.setItem(SOUND_KEY, v); } catch (e) {} }
+
+  function setupHeroSound(iframe, toggle) {
+    if (!iframe || !toggle) return;
+    var icon = toggle.querySelector(".hero-sound-icon");
+    var muted = true;
+
+    var send = function (func, args) {
+      if (!iframe.contentWindow) return;
+      iframe.contentWindow.postMessage(JSON.stringify({ event: "command", func: func, args: args || [] }), "*");
+    };
+
+    var prompt = document.createElement("button");
+    prompt.type = "button";
+    prompt.className = "hero-sound-prompt";
+    prompt.innerHTML = '<span aria-hidden="true">&#128266;</span> Tap for sound';
+    toggle.parentNode.insertBefore(prompt, toggle);
+
+    function apply(nextMuted) {
+      muted = nextMuted;
+      if (muted) {
+        send("mute");
+      } else {
+        send("unMute");
+        send("setVolume", [100]);
+        send("playVideo");
+      }
+      toggle.classList.toggle("is-unmuted", !muted);
+      toggle.setAttribute("aria-pressed", String(!muted));
+      toggle.setAttribute("aria-label", muted ? "Unmute background video" : "Mute background video");
+      if (icon) icon.innerHTML = muted ? "&#128263;" : "&#128266;";
+      prompt.hidden = !muted || soundPref() === "off";
+    }
+
+    function isSoundControl(el) {
+      return el && el.closest && el.closest(".hero-sound-toggle, .hero-sound-prompt");
+    }
+    function onFirstGesture(e) {
+      if (e && isSoundControl(e.target)) return;
+      disarm();
+      if (muted) apply(false);
+    }
+    function disarm() {
+      document.removeEventListener("click", onFirstGesture, true);
+      document.removeEventListener("keydown", onFirstGesture, true);
+    }
+
+    toggle.addEventListener("click", function () {
+      disarm();
+      var next = !muted;
+      setSoundPref(next ? "off" : "on");
+      apply(next);
+    });
+    prompt.addEventListener("click", function () {
+      disarm();
+      setSoundPref("on");
+      apply(false);
+    });
+
+    // If the visitor taps before the player finishes loading, re-send
+    // the unmute once it's ready.
+    iframe.addEventListener("load", function () {
+      setTimeout(function () { if (!muted) apply(false); }, 1200);
+    });
+
+    if (soundPref() === "off") {
+      prompt.hidden = true;
+    } else {
+      document.addEventListener("click", onFirstGesture, true);
+      document.addEventListener("keydown", onFirstGesture, true);
+    }
+  }
+
+  /* Builds the muted/looping YouTube background embed for the home hero,
+     using the video ID set in content.json (home.heroYoutubeId). If that
+     field is blank, the poster image just stays put.
+
+     Browsers only allow autoplay when video starts muted, so it always
+     loads silent. enablejsapi=1 lets the #hero-sound-toggle button send
+     mute/unMute commands to the player via postMessage so a visitor can
+     turn the sound on with one click. */
+  function renderHeroVideo() {
+    var wrap = byId("hero-video");
+    if (!wrap) return;
+    var id = SITE_CONTENT.home.heroYoutubeId;
+    if (!filled(id)) return;
+
+    var origin = window.location.origin;
+    var src = "https://www.youtube-nocookie.com/embed/" + id +
+      "?autoplay=1&mute=1&loop=1&playlist=" + id +
+      "&controls=0&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3" +
+      "&enablejsapi=1&origin=" + encodeURIComponent(origin);
+
+    var iframe = document.createElement("iframe");
+    iframe.className = "hero-video-frame";
+    iframe.id = "hero-video-frame";
+    iframe.src = src;
+    iframe.title = "Background video";
+    iframe.setAttribute("frameborder", "0");
+    iframe.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture");
+    iframe.setAttribute("aria-hidden", "true");
+    iframe.setAttribute("tabindex", "-1");
+    wrap.appendChild(iframe);
+
+    setupHeroSound(iframe, byId("hero-sound-toggle"));
+  }
+
+  /* Same idea as renderHeroVideo() above, but for the shorter background
+     video on the Music page (music.heroYoutubeId in content.json). Kept
+     as its own function, and deliberately uses www.youtube.com (instead
+     of the privacy-enhanced youtube-nocookie.com domain the home page
+     uses) because that domain would not load this video's player at
+     all when this was tested. */
+  function renderMusicHeroVideo() {
+    var wrap = byId("hero-video-music");
+    if (!wrap) return;
+    var id = SITE_CONTENT.music.heroYoutubeId;
+    if (!filled(id)) return;
+
+    var origin = window.location.origin;
+    var src = "https://www.youtube.com/embed/" + id +
+      "?autoplay=1&mute=1&loop=1&playlist=" + id +
+      "&controls=0&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3" +
+      "&enablejsapi=1&origin=" + encodeURIComponent(origin);
+
+    var iframe = document.createElement("iframe");
+    iframe.className = "hero-video-frame";
+    iframe.src = src;
+    iframe.title = "Background video";
+    iframe.setAttribute("frameborder", "0");
+    iframe.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture");
+    iframe.setAttribute("aria-hidden", "true");
+    iframe.setAttribute("tabindex", "-1");
+    wrap.appendChild(iframe);
+
+    setupHeroSound(iframe, byId("hero-sound-toggle-music"));
+  }
+
+  /* Same idea again, for the Store page background video
+     (store.heroYoutubeId in content.json). */
   function renderStoreHeroVideo() {
     var wrap = byId("hero-video-store");
     if (!wrap) return;
