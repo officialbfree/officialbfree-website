@@ -87,6 +87,7 @@ collections:
             widget: "object"
             fields:
               - { label: "Bio", name: "bio", widget: "text" }
+              - { label: "Bio Photo (shown next to the bio)", name: "bioPhoto", widget: "image", required: false }
               - label: "Highlights"
                 name: "highlights"
                 widget: "list"

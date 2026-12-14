@@ -349,6 +349,13 @@ var SITE_CONTENT = null;
     var bio = byId("about-bio");
     if (bio) bio.textContent = a.bio;
 
+    var bioPhoto = byId("bio-photo");
+    if (bioPhoto && filled(a.bioPhoto)) {
+      bioPhoto.innerHTML = '<img src="' + a.bioPhoto + '" alt="' + SITE_CONTENT.artistName + '">';
+      bioPhoto.hidden = false;
+      bioPhoto.parentNode.classList.add("has-photo");
+    }
+
     var press = byId("press-grid");
     if (press) {
       var photos = "";
