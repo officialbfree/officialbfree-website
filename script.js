@@ -355,17 +355,17 @@ var SITE_CONTENT = null;
     var q = {
       cmd: "_xclick",
       business: pp.business,
-      item_name: p.name + " - Size " + size,
+      item_name: size ? p.name + " - Size " + size : p.name,
       amount: amount,
       currency_code: pp.currency || "USD",
       quantity: 1,
       undefined_quantity: 1,
-      shipping: pp.shipping || "0",
-      shipping2: pp.shippingEachExtra || pp.shipping || "0",
+      shipping: filled(p.shipping) ? p.shipping : (pp.shipping || "0"),
+      shipping2: filled(p.shippingEachExtra) ? p.shippingEachExtra : (pp.shippingEachExtra || pp.shipping || "0"),
       tax_rate: pp.taxRate || "",
       no_shipping: 2,
-      on0: "Size",
-      os0: size,
+      on0: size ? "Size" : "",
+      os0: size || "",
       "return": pp.thanksUrl || "",
       cancel_return: pp.cancelUrl || "",
       rm: 1
@@ -389,7 +389,7 @@ var SITE_CONTENT = null;
       var p = products[i];
       var hasSizes = p.sizes && p.sizes.length;
       var live = filled(p.buyLink);
-      var sellsViaPaypal = !live && paypalOn && hasSizes;
+      var sellsViaPaypal = !live && paypalOn;
       var media = '<img src="' + p.image + '" alt="' + (filled(p.name) ? p.name : "Product photo") +
                   '" loading="lazy">';
 
@@ -398,12 +398,12 @@ var SITE_CONTENT = null;
         buy = '<a class="product-buy" href="' + p.buyLink + '"' + linkAttrs(p.buyLink) + '>Buy <span aria-hidden="true">&#8599;</span></a>';
       } else if (sellsViaPaypal) {
         var chips = "";
-        for (var s = 0; s < p.sizes.length; s++) {
+        for (var s = 0; hasSizes && s < p.sizes.length; s++) {
           chips += '<label class="size-chip"><input type="radio" name="size-' + i + '" value="' + p.sizes[s] + '">' +
                    "<span>" + p.sizes[s] + "</span></label>";
         }
         buy = '<div class="product-buybox" data-index="' + i + '">' +
-                '<div class="size-chips" role="radiogroup" aria-label="Size">' + chips + "</div>" +
+                (hasSizes ? '<div class="size-chips" role="radiogroup" aria-label="Size">' + chips + "</div>" : "") +
                 '<button type="button" class="btn btn-primary paypal-buy">Buy with PayPal</button>' +
                 '<p class="size-hint" hidden>Pick a size first</p>' +
               "</div>";
@@ -434,9 +434,10 @@ var SITE_CONTENT = null;
         var hint = box.querySelector(".size-hint");
         box.addEventListener("change", function () { hint.hidden = true; });
         box.querySelector(".paypal-buy").addEventListener("click", function () {
+          var needsSize = prod.sizes && prod.sizes.length;
           var picked = box.querySelector("input:checked");
-          if (!picked) { hint.hidden = false; return; }
-          window.open(paypalLink(pp, prod, picked.value), "_blank", "noopener");
+          if (needsSize && !picked) { hint.hidden = false; return; }
+          window.open(paypalLink(pp, prod, picked ? picked.value : ""), "_blank", "noopener");
         });
       })(boxes[b]);
     }
