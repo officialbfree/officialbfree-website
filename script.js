@@ -474,8 +474,14 @@ var SITE_CONTENT = null;
 
     // ---- cart UI (floating button + slide-out panel) ----
     var cart = loadCart();
-    // drop anything that no longer matches a product
-    cart = cart.filter(function (c) { return products[c.i] && products[c.i].name === c.n; });
+    // match saved items to products by name (safe if products get reordered),
+    // and drop anything that's no longer in the store
+    cart = cart.filter(function (c) {
+      for (var x = 0; x < products.length; x++) {
+        if (products[x].name === c.n) { c.i = x; return true; }
+      }
+      return false;
+    });
 
     if (/[?&]order=thanks/.test(window.location.search)) {
       cart = [];
