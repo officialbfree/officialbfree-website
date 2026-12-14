@@ -167,8 +167,8 @@
         ]
       },
       {
-        "name": "Sticker Pack (All 4)",
-        "price": "$15",
+        "name": "Sticker Pack (All 5)",
+        "price": "$18",
         "category": "Stickers",
         "image": "assets/sticker-pack.png",
         "shipping": "2.00",
@@ -191,10 +191,18 @@
         "shippingEachExtra": "0.00"
       },
       {
-        "name": "Menace In Paradise Sticker",
+        "name": "Menace In Paradise Sticker (Black)",
         "price": "$5",
         "category": "Stickers",
         "image": "assets/sticker-menace-in-paradise-mark.png",
+        "shipping": "2.00",
+        "shippingEachExtra": "0.00"
+      },
+      {
+        "name": "Menace In Paradise Sticker (Red)",
+        "price": "$5",
+        "category": "Stickers",
+        "image": "assets/sticker-menace-in-paradise-mark-red.png",
         "shipping": "2.00",
         "shippingEachExtra": "0.00"
       },
