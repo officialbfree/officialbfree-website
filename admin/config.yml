@@ -96,7 +96,7 @@ collections:
                 name: "booking"
                 widget: "object"
                 fields:
-                  - { label: "Booking Email", name: "email", widget: "string" }
+                  - { label: "Booking Button Text (links to Contact page)", name: "contactLabel", widget: "string" }
                   - { label: "Instagram Handle", name: "instagram", widget: "string" }
                   - { label: "TikTok Handle", name: "tiktok", widget: "string" }
                   - { label: "YouTube Link", name: "youtube", widget: "string" }

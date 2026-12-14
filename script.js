@@ -353,20 +353,31 @@ var SITE_CONTENT = null;
     if (press) {
       var photos = "";
       for (var j = 0; j < a.pressPhotos.length; j++) {
-        photos += '<figure class="press-photo reveal"><img src="' + a.pressPhotos[j] +
-                  '" alt="' + SITE_CONTENT.artistName + " press photo " + (j + 1) + '" loading="lazy"></figure>';
+        // Each photo opens full size in a new tab so press can save it.
+        photos += '<figure class="press-photo reveal"><a href="' + a.pressPhotos[j] +
+                  '" target="_blank" rel="noopener"><img src="' + a.pressPhotos[j] +
+                  '" alt="' + SITE_CONTENT.artistName + " press photo " + (j + 1) + '" loading="lazy"></a></figure>';
       }
       press.innerHTML = photos;
+      // Wide (landscape) photos get a full-width spot instead of a vertical crop.
+      var imgs = press.querySelectorAll("img");
+      for (var k = 0; k < imgs.length; k++) {
+        (function (img) {
+          function check() {
+            if (img.naturalWidth > img.naturalHeight) img.closest(".press-photo").classList.add("is-wide");
+          }
+          if (img.complete && img.naturalWidth) check(); else img.addEventListener("load", check);
+        })(imgs[k]);
+      }
     }
 
     var email = byId("booking-email");
     if (email) {
-      if (filled(a.booking.email)) {
-        email.innerHTML = '<a class="btn btn-primary" href="mailto:' + a.booking.email + '">' +
-                          a.booking.email + "</a>";
-      } else {
-        email.innerHTML = '<span class="btn btn-primary is-todo">' + a.booking.email + "</span>";
-      }
+      // Booking button sends visitors to the Contact page form.
+      // Button text comes from about.booking.contactLabel in content.json.
+      var label = filled(a.booking.contactLabel) ? a.booking.contactLabel : "Get in touch";
+      email.innerHTML = '<a class="btn btn-primary" href="contact.html">' + label +
+                        ' <span aria-hidden="true">&rarr;</span></a>';
     }
 
     var handles = byId("booking-handles");
@@ -382,6 +393,14 @@ var SITE_CONTENT = null;
     var epk = byId("epk-button");
     if (epk) {
       epk.setAttribute("href", a.epkDownload);
+      // Hide the EPK button until the PDF is actually uploaded, so it never 404s.
+      var row = epk.closest(".epk-row") || epk;
+      row.hidden = true;
+      if (filled(a.epkDownload)) {
+        fetch(a.epkDownload, { method: "HEAD" })
+          .then(function (r) { if (r.ok) row.hidden = false; })
+          .catch(function () {});
+      }
     }
   }
 
