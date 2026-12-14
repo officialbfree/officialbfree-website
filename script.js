@@ -346,57 +346,101 @@ var SITE_CONTENT = null;
     }
   }
 
-  /* Builds a PayPal checkout link (PayPal "Buy Now"). PayPal asks the
-     buyer for their shipping address, the money goes to the PayPal
-     account in store.paypal.business, and you get an order email with
-     the size and address so you can ship it. */
-  function paypalLink(pp, p, size) {
-    var amount = String(p.price).replace(/[^0-9.]/g, "");
-    var q = {
-      cmd: "_xclick",
-      business: pp.business,
-      item_name: size ? p.name + " - Size " + size : p.name,
-      amount: amount,
-      currency_code: pp.currency || "USD",
-      quantity: 1,
-      undefined_quantity: 1,
-      shipping: filled(p.shipping) ? p.shipping : (pp.shipping || "0"),
-      shipping2: filled(p.shippingEachExtra) ? p.shippingEachExtra : (pp.shippingEachExtra || pp.shipping || "0"),
-      tax_rate: pp.taxRate || "",
-      no_shipping: 2,
-      on0: size ? "Size" : "",
-      os0: size || "",
-      "return": pp.thanksUrl || "",
-      cancel_return: pp.cancelUrl || "",
-      rm: 1
-    };
-    var parts = [];
-    for (var k in q) {
-      if (q.hasOwnProperty(k) && q[k] !== "") parts.push(k + "=" + encodeURIComponent(q[k]));
+  /* ---------- store + cart ----------
+     Fans add items to a cart, then check out once through PayPal.
+     PayPal shows "Pay with PayPal" and "Debit or Credit Card", asks for the
+     shipping address, and the money goes to store.paypal.business.
+
+     Shipping for the whole order:
+       - the item with the highest shipping price is charged in full
+         (tee $8, sticker $2)
+       - every other item adds its "each extra" price
+         (extra tee +$2, stickers ride along free)
+     Sales tax (store.paypal.taxRate %) is added on the item subtotal. */
+
+  var CART_KEY = "bfree-cart";
+  function money(n) { return "$" + (Math.round(n * 100) / 100).toFixed(2); }
+  function priceOf(p) { return parseFloat(String(p.price).replace(/[^0-9.]/g, "")) || 0; }
+  function loadCart() {
+    try { return JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch (e) { return []; }
+  }
+  function saveCart(c) { try { localStorage.setItem(CART_KEY, JSON.stringify(c)); } catch (e) {} }
+
+  function cartTotals(cart, products, pp) {
+    var sub = 0, units = [];
+    for (var i = 0; i < cart.length; i++) {
+      var p = products[cart[i].i];
+      if (!p) continue;
+      sub += priceOf(p) * cart[i].q;
+      for (var k = 0; k < cart[i].q; k++) {
+        units.push({
+          first: parseFloat(filled(p.shipping) ? p.shipping : pp.shipping) || 0,
+          extra: parseFloat(filled(p.shippingEachExtra) ? p.shippingEachExtra : pp.shippingEachExtra) || 0
+        });
+      }
     }
-    return "https://www.paypal.com/cgi-bin/webscr?" + parts.join("&");
+    var ship = 0;
+    if (units.length) {
+      var top = 0;
+      for (var u = 1; u < units.length; u++) if (units[u].first > units[top].first) top = u;
+      ship = units[top].first;
+      for (var v = 0; v < units.length; v++) if (v !== top) ship += units[v].extra;
+    }
+    var rate = parseFloat(pp.taxRate) || 0;
+    var tax = Math.round(sub * rate) / 100;
+    return { sub: sub, ship: ship, tax: tax, total: sub + ship + tax, count: units.length };
+  }
+
+  function checkoutPaypal(cart, products, pp) {
+    var t = cartTotals(cart, products, pp);
+    var f = document.createElement("form");
+    f.method = "post";
+    f.action = "https://www.paypal.com/cgi-bin/webscr";
+    f.target = "_blank";
+    var fields = {
+      cmd: "_cart", upload: 1, business: pp.business,
+      currency_code: pp.currency || "USD", no_shipping: 2, rm: 1,
+      "return": pp.thanksUrl || "", cancel_return: pp.cancelUrl || "",
+      tax_cart: t.tax.toFixed(2)
+    };
+    for (var i = 0; i < cart.length; i++) {
+      var n = i + 1, p = products[cart[i].i];
+      fields["item_name_" + n] = p.name + (cart[i].s ? " - Size " + cart[i].s : "");
+      fields["amount_" + n] = priceOf(p).toFixed(2);
+      fields["quantity_" + n] = cart[i].q;
+      fields["shipping_" + n] = (i === 0 ? t.ship : 0).toFixed(2);
+      if (cart[i].s) { fields["on0_" + n] = "Size"; fields["os0_" + n] = cart[i].s; }
+    }
+    for (var k in fields) {
+      if (!fields.hasOwnProperty(k) || fields[k] === "") continue;
+      var inp = document.createElement("input");
+      inp.type = "hidden"; inp.name = k; inp.value = fields[k];
+      f.appendChild(inp);
+    }
+    document.body.appendChild(f);
+    f.submit();
+    f.parentNode.removeChild(f);
   }
 
   function renderStore() {
     var grid = byId("product-grid");
     if (!grid) return;
 
-    var pp = SITE_CONTENT.store.paypal;
-    var paypalOn = pp && filled(pp.business);
+    var pp = SITE_CONTENT.store.paypal || {};
+    var paypalOn = filled(pp.business);
     var products = SITE_CONTENT.store.products;
     var cards = "";
     for (var i = 0; i < products.length; i++) {
       var p = products[i];
       var hasSizes = p.sizes && p.sizes.length;
       var live = filled(p.buyLink);
-      var sellsViaPaypal = !live && paypalOn;
       var media = '<img src="' + p.image + '" alt="' + (filled(p.name) ? p.name : "Product photo") +
                   '" loading="lazy">';
 
       var buy = "";
       if (live) {
         buy = '<a class="product-buy" href="' + p.buyLink + '"' + linkAttrs(p.buyLink) + '>Buy <span aria-hidden="true">&#8599;</span></a>';
-      } else if (sellsViaPaypal) {
+      } else if (paypalOn) {
         var chips = "";
         for (var s = 0; hasSizes && s < p.sizes.length; s++) {
           chips += '<label class="size-chip"><input type="radio" name="size-' + i + '" value="' + p.sizes[s] + '">' +
@@ -404,7 +448,7 @@ var SITE_CONTENT = null;
         }
         buy = '<div class="product-buybox" data-index="' + i + '">' +
                 (hasSizes ? '<div class="size-chips" role="radiogroup" aria-label="Size">' + chips + "</div>" : "") +
-                '<button type="button" class="btn btn-primary paypal-buy">Buy with PayPal</button>' +
+                '<button type="button" class="btn btn-primary add-to-cart">Add to cart</button>' +
                 '<p class="size-hint" hidden>Pick a size first</p>' +
               "</div>";
       } else {
@@ -426,25 +470,15 @@ var SITE_CONTENT = null;
     }
     grid.innerHTML = cards;
     initCatalogFilter("store-filters", "product-grid", ".product");
+    if (!paypalOn) return;
 
-    // Buy with PayPal: needs a size, then opens PayPal checkout in a new tab.
-    var boxes = grid.querySelectorAll(".product-buybox");
-    for (var b = 0; b < boxes.length; b++) {
-      (function (box) {
-        var prod = products[+box.getAttribute("data-index")];
-        var hint = box.querySelector(".size-hint");
-        box.addEventListener("change", function () { hint.hidden = true; });
-        box.querySelector(".paypal-buy").addEventListener("click", function () {
-          var needsSize = prod.sizes && prod.sizes.length;
-          var picked = box.querySelector("input:checked");
-          if (needsSize && !picked) { hint.hidden = false; return; }
-          window.open(paypalLink(pp, prod, picked ? picked.value : ""), "_blank", "noopener");
-        });
-      })(boxes[b]);
-    }
+    // ---- cart UI (floating button + slide-out panel) ----
+    var cart = loadCart();
+    // drop anything that no longer matches a product
+    cart = cart.filter(function (c) { return products[c.i] && products[c.i].name === c.n; });
 
-    // Thank-you note when PayPal sends the buyer back after paying.
     if (/[?&]order=thanks/.test(window.location.search)) {
+      cart = [];
       var note = document.createElement("div");
       note.className = "order-thanks";
       note.innerHTML = "<strong>Order received &mdash; thank you!</strong> " +
@@ -452,248 +486,108 @@ var SITE_CONTENT = null;
       var layout = grid.closest(".catalog-layout") || grid;
       layout.parentNode.insertBefore(note, layout);
     }
-  }
+    saveCart(cart);
 
-  function renderAbout() {
-    var a = SITE_CONTENT.about;
+    var fab = document.createElement("button");
+    fab.type = "button";
+    fab.className = "cart-fab";
+    fab.setAttribute("aria-label", "Open cart");
+    document.body.appendChild(fab);
 
-    var bio = byId("about-bio");
-    if (bio) bio.textContent = a.bio;
+    var panel = document.createElement("aside");
+    panel.className = "cart-panel";
+    panel.setAttribute("aria-label", "Cart");
+    panel.innerHTML =
+      '<div class="cart-head"><h2>Your cart</h2><button type="button" class="cart-close" aria-label="Close cart">&times;</button></div>' +
+      '<ul class="cart-items"></ul>' +
+      '<div class="cart-foot"></div>';
+    var shade = document.createElement("div");
+    shade.className = "cart-shade";
+    document.body.appendChild(shade);
+    document.body.appendChild(panel);
 
-    var bioPhoto = byId("bio-photo");
-    if (bioPhoto && filled(a.bioPhoto)) {
-      bioPhoto.innerHTML = '<img src="' + a.bioPhoto + '" alt="' + SITE_CONTENT.artistName + '">';
-      bioPhoto.hidden = false;
-      bioPhoto.parentNode.classList.add("has-photo");
-    }
+    function open() { document.body.classList.add("cart-open"); }
+    function close() { document.body.classList.remove("cart-open"); }
+    fab.addEventListener("click", open);
+    shade.addEventListener("click", close);
+    panel.querySelector(".cart-close").addEventListener("click", close);
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
 
-    var press = byId("press-grid");
-    if (press) {
-      var photos = "";
-      for (var j = 0; j < a.pressPhotos.length; j++) {
-        // Each photo opens full size in a new tab so press can save it.
-        photos += '<figure class="press-photo reveal"><a href="' + a.pressPhotos[j] +
-                  '" target="_blank" rel="noopener"><img src="' + a.pressPhotos[j] +
-                  '" alt="' + SITE_CONTENT.artistName + " press photo " + (j + 1) + '" loading="lazy"></a></figure>';
+    function draw() {
+      var t = cartTotals(cart, products, pp);
+      fab.innerHTML = '<span>Cart</span><b>' + t.count + "</b>";
+      fab.classList.toggle("has-items", t.count > 0);
+      var list = panel.querySelector(".cart-items");
+      var foot = panel.querySelector(".cart-foot");
+      if (!cart.length) {
+        list.innerHTML = '<li class="cart-empty">Your cart is empty.</li>';
+        foot.innerHTML = "";
+        return;
       }
-      press.innerHTML = photos;
-      // Wide (landscape) photos get a full-width spot instead of a vertical crop.
-      var imgs = press.querySelectorAll("img");
-      for (var k = 0; k < imgs.length; k++) {
-        (function (img) {
-          function check() {
-            if (img.naturalWidth > img.naturalHeight) img.closest(".press-photo").classList.add("is-wide");
-          }
-          if (img.complete && img.naturalWidth) check(); else img.addEventListener("load", check);
-        })(imgs[k]);
-      }
-    }
-
-    var email = byId("booking-email");
-    if (email) {
-      // Booking button sends visitors to the Contact page form.
-      // Button text comes from about.booking.contactLabel in content.json.
-      var label = filled(a.booking.contactLabel) ? a.booking.contactLabel : "Get in touch";
-      email.innerHTML = '<a class="btn btn-primary" href="contact.html">' + label +
-                        ' <span aria-hidden="true">&rarr;</span></a>';
-    }
-
-    var handles = byId("booking-handles");
-    if (handles) {
       var rows = "";
-      var b = a.booking;
-      if (filled(b.instagram)) rows += '<li><span class="handle-label">Instagram</span><span>' + b.instagram + "</span></li>";
-      if (filled(b.tiktok))    rows += '<li><span class="handle-label">TikTok</span><span>' + b.tiktok + "</span></li>";
-      if (filled(b.youtube))   rows += '<li><span class="handle-label">YouTube</span><a href="' + b.youtube + '"' + linkAttrs(b.youtube) + ">Channel <span aria-hidden=\"true\">&#8599;</span></a></li>";
-      handles.innerHTML = rows;
-    }
-
-    var epk = byId("epk-button");
-    if (epk) {
-      epk.setAttribute("href", a.epkDownload);
-      // Hide the EPK button until the PDF is actually uploaded, so it never 404s.
-      var row = epk.closest(".epk-row") || epk;
-      row.hidden = true;
-      if (filled(a.epkDownload)) {
-        fetch(a.epkDownload, { method: "HEAD" })
-          .then(function (r) { if (r.ok) row.hidden = false; })
-          .catch(function () {});
+      for (var i = 0; i < cart.length; i++) {
+        var p = products[cart[i].i];
+        rows += '<li class="cart-item" data-k="' + i + '">' +
+          '<img src="' + p.image + '" alt="">' +
+          '<div class="cart-info"><p class="cart-name">' + p.name + "</p>" +
+            (cart[i].s ? '<p class="cart-size">Size ' + cart[i].s + "</p>" : "") +
+            '<div class="cart-qty"><button type="button" data-a="dec" aria-label="Less">&minus;</button>' +
+            "<span>" + cart[i].q + "</span>" +
+            '<button type="button" data-a="inc" aria-label="More">+</button>' +
+            '<button type="button" class="cart-remove" data-a="rm">Remove</button></div></div>' +
+          '<p class="cart-line">' + money(priceOf(p) * cart[i].q) + "</p></li>";
       }
-    }
-  }
-
-  function setupReveals() {
-    var nodes = document.querySelectorAll(".reveal");
-    if (!("IntersectionObserver" in window)) {
-      for (var i = 0; i < nodes.length; i++) nodes[i].classList.add("in");
-      return;
-    }
-    var io = new IntersectionObserver(function (entries) {
-      for (var i = 0; i < entries.length; i++) {
-        if (entries[i].isIntersecting) {
-          entries[i].target.classList.add("in");
-          io.unobserve(entries[i].target);
-        }
-      }
-    }, { threshold: 0.12, rootMargin: "0px 0px -5% 0px" });
-
-    for (var j = 0; j < nodes.length; j++) {
-      nodes[j].style.transitionDelay = (j % 4) * 70 + "ms";
-      io.observe(nodes[j]);
-    }
-  }
-
-  /* ---------- hero sound ----------
-     Every browser blocks a website from playing sound before the visitor
-     has tapped, clicked or pressed a key on the page, so the background
-     video always starts muted. What this does:
-       - shows a "Tap for sound" button on the video
-       - the visitor's FIRST tap/click/keypress anywhere on the page turns
-         the sound on automatically
-       - the round button still mutes/unmutes, and if someone mutes, that
-         choice is remembered on the other pages too. */
-  var SOUND_KEY = "bfree-sound";
-  function soundPref() { try { return localStorage.getItem(SOUND_KEY); } catch (e) { return null; } }
-  function setSoundPref(v) { try { localStorage.setItem(SOUND_KEY, v); } catch (e) {} }
-
-  function setupHeroSound(iframe, toggle) {
-    if (!iframe || !toggle) return;
-    var icon = toggle.querySelector(".hero-sound-icon");
-    var muted = true;
-
-    var send = function (func, args) {
-      if (!iframe.contentWindow) return;
-      iframe.contentWindow.postMessage(JSON.stringify({ event: "command", func: func, args: args || [] }), "*");
-    };
-
-    var prompt = document.createElement("button");
-    prompt.type = "button";
-    prompt.className = "hero-sound-prompt";
-    prompt.innerHTML = '<span aria-hidden="true">&#128266;</span> Tap for sound';
-    toggle.parentNode.insertBefore(prompt, toggle);
-
-    function apply(nextMuted) {
-      muted = nextMuted;
-      if (muted) {
-        send("mute");
-      } else {
-        send("unMute");
-        send("setVolume", [100]);
-        send("playVideo");
-      }
-      toggle.classList.toggle("is-unmuted", !muted);
-      toggle.setAttribute("aria-pressed", String(!muted));
-      toggle.setAttribute("aria-label", muted ? "Unmute background video" : "Mute background video");
-      if (icon) icon.innerHTML = muted ? "&#128263;" : "&#128266;";
-      prompt.hidden = !muted || soundPref() === "off";
+      list.innerHTML = rows;
+      foot.innerHTML =
+        '<dl class="cart-sum"><dt>Subtotal</dt><dd>' + money(t.sub) + "</dd>" +
+        "<dt>Shipping</dt><dd>" + money(t.ship) + "</dd>" +
+        "<dt>Sales tax</dt><dd>" + money(t.tax) + "</dd>" +
+        '<dt class="cart-total">Total</dt><dd class="cart-total">' + money(t.total) + "</dd></dl>" +
+        '<button type="button" class="btn btn-primary cart-checkout">Checkout</button>' +
+        '<p class="cart-pay-note">Secure checkout with PayPal or any debit/credit card.</p>';
+      foot.querySelector(".cart-checkout").addEventListener("click", function () {
+        checkoutPaypal(cart, products, pp);
+      });
     }
 
-    function isSoundControl(el) {
-      return el && el.closest && el.closest(".hero-sound-toggle, .hero-sound-prompt");
-    }
-    function onFirstGesture(e) {
-      if (e && isSoundControl(e.target)) return;
-      disarm();
-      if (muted) apply(false);
-    }
-    function disarm() {
-      document.removeEventListener("click", onFirstGesture, true);
-      document.removeEventListener("keydown", onFirstGesture, true);
-    }
-
-    toggle.addEventListener("click", function () {
-      disarm();
-      var next = !muted;
-      setSoundPref(next ? "off" : "on");
-      apply(next);
-    });
-    prompt.addEventListener("click", function () {
-      disarm();
-      setSoundPref("on");
-      apply(false);
+    panel.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-a]");
+      if (!b) return;
+      var k = +b.closest(".cart-item").getAttribute("data-k");
+      var a = b.getAttribute("data-a");
+      if (a === "inc") cart[k].q++;
+      if (a === "dec") cart[k].q--;
+      if (a === "rm" || cart[k].q < 1) cart.splice(k, 1);
+      saveCart(cart); draw();
     });
 
-    // If the visitor taps before the player finishes loading, re-send
-    // the unmute once it's ready.
-    iframe.addEventListener("load", function () {
-      setTimeout(function () { if (!muted) apply(false); }, 1200);
-    });
-
-    if (soundPref() === "off") {
-      prompt.hidden = true;
-    } else {
-      document.addEventListener("click", onFirstGesture, true);
-      document.addEventListener("keydown", onFirstGesture, true);
+    var boxes = grid.querySelectorAll(".product-buybox");
+    for (var b = 0; b < boxes.length; b++) {
+      (function (box) {
+        var idx = +box.getAttribute("data-index");
+        var prod = products[idx];
+        var hint = box.querySelector(".size-hint");
+        var btn = box.querySelector(".add-to-cart");
+        box.addEventListener("change", function () { hint.hidden = true; });
+        btn.addEventListener("click", function () {
+          var needsSize = prod.sizes && prod.sizes.length;
+          var picked = box.querySelector("input:checked");
+          if (needsSize && !picked) { hint.hidden = false; return; }
+          var size = picked ? picked.value : "";
+          var found = null;
+          for (var c = 0; c < cart.length; c++) if (cart[c].i === idx && cart[c].s === size) found = cart[c];
+          if (found) found.q++; else cart.push({ i: idx, n: prod.name, s: size, q: 1 });
+          saveCart(cart); draw();
+          btn.textContent = "Added ✓";
+          btn.classList.add("is-added");
+          fab.classList.remove("bump"); void fab.offsetWidth; fab.classList.add("bump");
+          setTimeout(function () { btn.textContent = "Add to cart"; btn.classList.remove("is-added"); }, 1400);
+        });
+      })(boxes[b]);
     }
+    draw();
   }
 
-  /* Builds the muted/looping YouTube background embed for the home hero,
-     using the video ID set in content.json (home.heroYoutubeId). If that
-     field is blank, the poster image just stays put.
-
-     Browsers only allow autoplay when video starts muted, so it always
-     loads silent. enablejsapi=1 lets the #hero-sound-toggle button send
-     mute/unMute commands to the player via postMessage so a visitor can
-     turn the sound on with one click. */
-  function renderHeroVideo() {
-    var wrap = byId("hero-video");
-    if (!wrap) return;
-    var id = SITE_CONTENT.home.heroYoutubeId;
-    if (!filled(id)) return;
-
-    var origin = window.location.origin;
-    var src = "https://www.youtube-nocookie.com/embed/" + id +
-      "?autoplay=1&mute=1&loop=1&playlist=" + id +
-      "&controls=0&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3" +
-      "&enablejsapi=1&origin=" + encodeURIComponent(origin);
-
-    var iframe = document.createElement("iframe");
-    iframe.className = "hero-video-frame";
-    iframe.id = "hero-video-frame";
-    iframe.src = src;
-    iframe.title = "Background video";
-    iframe.setAttribute("frameborder", "0");
-    iframe.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture");
-    iframe.setAttribute("aria-hidden", "true");
-    iframe.setAttribute("tabindex", "-1");
-    wrap.appendChild(iframe);
-
-    setupHeroSound(iframe, byId("hero-sound-toggle"));
-  }
-
-  /* Same idea as renderHeroVideo() above, but for the shorter background
-     video on the Music page (music.heroYoutubeId in content.json). Kept
-     as its own function, and deliberately uses www.youtube.com (instead
-     of the privacy-enhanced youtube-nocookie.com domain the home page
-     uses) because that domain would not load this video's player at
-     all when this was tested. */
-  function renderMusicHeroVideo() {
-    var wrap = byId("hero-video-music");
-    if (!wrap) return;
-    var id = SITE_CONTENT.music.heroYoutubeId;
-    if (!filled(id)) return;
-
-    var origin = window.location.origin;
-    var src = "https://www.youtube.com/embed/" + id +
-      "?autoplay=1&mute=1&loop=1&playlist=" + id +
-      "&controls=0&modestbranding=1&playsinline=1&rel=0&iv_load_policy=3" +
-      "&enablejsapi=1&origin=" + encodeURIComponent(origin);
-
-    var iframe = document.createElement("iframe");
-    iframe.className = "hero-video-frame";
-    iframe.src = src;
-    iframe.title = "Background video";
-    iframe.setAttribute("frameborder", "0");
-    iframe.setAttribute("allow", "autoplay; encrypted-media; picture-in-picture");
-    iframe.setAttribute("aria-hidden", "true");
-    iframe.setAttribute("tabindex", "-1");
-    wrap.appendChild(iframe);
-
-    setupHeroSound(iframe, byId("hero-sound-toggle-music"));
-  }
-
-  /* Same idea again, for the Store page background video
-     (store.heroYoutubeId in content.json). */
   function renderStoreHeroVideo() {
     var wrap = byId("hero-video-store");
     if (!wrap) return;

@@ -168,7 +168,7 @@
       },
       {
         "name": "Sticker Pack (All 5)",
-        "price": "$18",
+        "price": "$20",
         "category": "Stickers",
         "image": "assets/sticker-pack.png",
         "shipping": "2.00",
@@ -224,7 +224,7 @@
   },
   "about": {
     "bio": "B Free is a Detroit hip-hop and R&B artist who blends high-energy performance with melodic songwriting. Working alongside his brother and producer Prod. By Bert, he has built a catalog with 35M+ streams and views, appeared on Netflix's Rhythm + Flow, holds a writing credit on a record with J. Cole and Anderson .Paak, performed at SXSW and Movement, and partnered with the Detroit Pistons and Puma.",
-    "bioPhoto": "assets/press/bio-studio.jpg",
+    "bioPhoto": "assets/press/polaroid-studio.jpg",
     "epkDownload": "assets/b-free-epk.pdf",
     "booking": {
       "contactLabel": "Get in touch",
@@ -232,7 +232,7 @@
       "tiktok": "@notbfree",
       "youtube": "https://www.youtube.com/@bfree313"
     },
-    "pressPhotos": ["assets/press/press-1.jpg", "assets/press/press-2.jpg", "assets/press/press-3.jpg", "assets/press/press-polaroid-blue.jpg", "assets/press/press-5.jpg", "assets/press/press-6.jpg", "assets/press/press-7.jpg"]
+    "pressPhotos": ["assets/press/press-1.jpg", "assets/press/press-2.jpg", "assets/press/press-3.jpg", "assets/press/polaroid-bert.jpg", "assets/press/press-5.jpg", "assets/press/press-6.jpg", "assets/press/press-7.jpg"]
   },
   "footer": {
     "socials": {
