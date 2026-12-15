@@ -859,6 +859,20 @@ var SITE_CONTENT = null;
      loads silent. enablejsapi=1 lets the #hero-sound-toggle button send
      mute/unMute commands to the player via postMessage so a visitor can
      turn the sound on with one click. */
+  /* Clicking a hero's background video opens that video on YouTube in a
+     new tab, where the play counts as a real view. Buttons (sound etc.)
+     keep working normally. */
+  function makeHeroClickable(wrap, id) {
+    if (!filled(id)) return;
+    var hero = wrap.closest(".hero") || wrap;
+    if (hero.classList.contains("hero-clickable")) return;
+    hero.classList.add("hero-clickable");
+    hero.addEventListener("click", function (e) {
+      if (e.target.closest("button, a, input, label")) return;
+      window.open("https://www.youtube.com/watch?v=" + id, "_blank", "noopener");
+    });
+  }
+
   /* Placeholder shown while the background video loads: the video's own
      YouTube thumbnail (falls back to the smaller one if needed). */
   function setHeroPoster(wrap, id) {
@@ -898,20 +912,14 @@ var SITE_CONTENT = null;
       wrap.appendChild(vid);
       var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {});
 
-      if (filled(id)) {
-        var hero = wrap.closest(".hero") || wrap;
-        hero.classList.add("hero-clickable");
-        hero.addEventListener("click", function (e) {
-          if (e.target.closest("button, a, input, label")) return;   // sound buttons etc.
-          window.open("https://www.youtube.com/watch?v=" + id, "_blank", "noopener");
-        });
-      }
+      makeHeroClickable(wrap, id);
       setupHeroSound(vid, byId("hero-sound-toggle"));
       return;
     }
 
     if (!filled(id)) return;
     setHeroPoster(wrap, id);
+    makeHeroClickable(wrap, id);
 
     var origin = window.location.origin;
     var src = "https://www.youtube-nocookie.com/embed/" + id +
@@ -945,6 +953,7 @@ var SITE_CONTENT = null;
     var id = SITE_CONTENT.music.heroYoutubeId;
     if (!filled(id)) return;
     setHeroPoster(wrap, id);
+    makeHeroClickable(wrap, id);
 
     var origin = window.location.origin;
     var src = "https://www.youtube.com/embed/" + id +
@@ -973,6 +982,7 @@ var SITE_CONTENT = null;
     var id = SITE_CONTENT.store.heroYoutubeId;
     if (!filled(id)) return;
     setHeroPoster(wrap, id);
+    makeHeroClickable(wrap, id);
 
     var origin = window.location.origin;
     var src = "https://www.youtube.com/embed/" + id +
