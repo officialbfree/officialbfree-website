@@ -362,14 +362,14 @@ var SITE_CONTENT = null;
   var DISCOUNT_KEY = "bfree-discount";
   var ORDER_KEY = "bfree-last-order";
 
-  // Meta Pixel is added site-wide in Netlify (Snippet injection).
+  // Meta Pixel base code is in the <head> of every page.
   // These send shopping events to it when it's present.
   function track(ev, params) {
     try { if (typeof window.fbq === "function") window.fbq("track", ev, params || {}); } catch (e) {}
     // Same events to Google Analytics, using its standard names.
     try {
       if (typeof window.gtag !== "function") return;
-      var p = params || {}, map = { Lead: "generate_lead", AddToCart: "add_to_cart", InitiateCheckout: "begin_checkout", Purchase: "purchase" };
+      var p = params || {}, map = { Lead: "generate_lead", AddToCart: "add_to_cart", InitiateCheckout: "begin_checkout", Purchase: "purchase", Contact: "contact" };
       var g = { currency: p.currency || "USD" };
       if (p.value != null) g.value = p.value;
       if (p.content_name) g.items = [{ item_name: p.content_name }];
@@ -378,6 +378,13 @@ var SITE_CONTENT = null;
     } catch (e) {}
   }
   function signupCfg() { return SITE_CONTENT.signup || {}; }
+  // Forms go to B Free's Google Sheet (Apps Script web app). URL lives in content.json "formsEndpoint".
+  function sendForm(form) {
+    var url = SITE_CONTENT.formsEndpoint;
+    if (!filled(url)) return Promise.reject(new Error("no forms endpoint"));
+    var body = new URLSearchParams(new FormData(form));
+    return fetch(url, { method: "POST", mode: "no-cors", body: body });
+  }
   function savedCode() { try { return localStorage.getItem(DISCOUNT_KEY) || ""; } catch (e) { return ""; } }
   function saveCode(c) { try { localStorage.setItem(DISCOUNT_KEY, c); } catch (e) {} }
   function validCode(c) {
@@ -1014,7 +1021,7 @@ var SITE_CONTENT = null;
   }
 
   /* ---------- email + SMS signup ----------
-     Posts to Netlify Forms ("signup"), then shows the discount code and
+     Posts to the Google Sheet (sendForm), then shows the discount code and
      saves it so the cart applies it automatically on this device. */
   var DISMISS_KEY = "bfree-signup-dismissed";
   var DISMISS_DAYS = 3;
@@ -1105,6 +1112,61 @@ var SITE_CONTENT = null;
     }
   }
 
+  // Page + click events (used to live in Netlify's snippet).
+  function setupPixelEvents() {
+    var page = (location.pathname.split("/").pop() || "index.html").replace(".html", "");
+    try {
+      if (typeof window.fbq === "function" && (page === "music" || page === "store")) {
+        window.fbq("track", "ViewContent", { content_name: page === "music" ? "Music" : "Store", content_category: page });
+      }
+    } catch (e) {}
+    var streams = { "spotify": "Spotify", "music.apple": "Apple Music", "itunes.apple": "iTunes", "music.youtube": "YouTube Music",
+      "youtube.com": "YouTube", "youtu.be": "YouTube", "soundcloud": "SoundCloud", "audiomack": "Audiomack", "deezer": "Deezer",
+      "tidal": "Tidal", "music.amazon": "Amazon Music", "qobuz": "Qobuz", "lnkfi.re": "Linkfire" };
+    var socials = { "instagram": "Instagram", "tiktok": "TikTok", "twitter.com": "X", "x.com": "X", "facebook.com": "Facebook", "threads": "Threads" };
+    function match(host, list) { for (var k in list) { if (host.indexOf(k) !== -1) return list[k]; } return ""; }
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a[href]");
+      if (!a || !/^https?:/i.test(a.href)) return;
+      var host = a.hostname.toLowerCase(), p;
+      if ((p = match(host, streams))) {
+        try { if (window.fbq) window.fbq("trackCustom", "StreamClick", { platform: p, page: page }); } catch (x) {}
+        try { if (window.gtag) window.gtag("event", "stream_click", { platform: p, page: page }); } catch (x) {}
+      } else if ((p = match(host, socials))) {
+        try { if (window.fbq) window.fbq("trackCustom", "SocialClick", { platform: p, page: page }); } catch (x) {}
+        try { if (window.gtag) window.gtag("event", "social_click", { platform: p, page: page }); } catch (x) {}
+      }
+    }, true);
+  }
+
+  function setupContactForm() {
+    var form = document.querySelector(".contact-form");
+    if (!form) return;
+    var note = document.createElement("p");
+    note.className = "contact-status";
+    note.setAttribute("role", "status");
+    note.hidden = true;
+    form.appendChild(note);
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var btn = form.querySelector(".contact-submit");
+      btn.disabled = true;
+      note.hidden = true;
+      sendForm(form)
+        .then(function () {
+          form.reset();
+          note.textContent = "Thanks! Your message was sent. We'll get back to you soon.";
+          note.className = "contact-status is-ok";
+          track("Contact", {});
+        })
+        .catch(function () {
+          note.textContent = "Something went wrong. Please try again, or DM @bfree on Instagram.";
+          note.className = "contact-status is-err";
+        })
+        .then(function () { note.hidden = false; btn.disabled = false; });
+    });
+  }
+
   function setupSignup() {
     buildSignupModal();
     var cfg = signupCfg();
@@ -1127,10 +1189,8 @@ var SITE_CONTENT = null;
           err.hidden = true;
           var btn = form.querySelector(".signup-btn");
           btn.disabled = true;
-          var body = new URLSearchParams(new FormData(form)).toString();
-          fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body })
-            .then(function (r) {
-              if (!r.ok) throw new Error("status " + r.status);
+          sendForm(form)
+            .then(function () {
               saveCode(String(cfg.code || "").toUpperCase());
               track("Lead", { content_name: "Email + SMS signup", value: 0, currency: "USD" });
               var all = document.querySelectorAll(".signup");
@@ -1160,6 +1220,8 @@ var SITE_CONTENT = null;
     if (page === "about") renderAbout();
 
     setupSignup();
+    setupContactForm();
+    setupPixelEvents();
     setupReveals();
     renderHeroVideo();
     renderMusicHeroVideo();

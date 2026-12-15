@@ -4,6 +4,9 @@
   <!-- Google Analytics -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-MJ7K2N85C2"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-MJ7K2N85C2');</script>
+  <!-- Meta Pixel -->
+  <script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','160672008698801');fbq('track','PageView');</script>
+  <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=160672008698801&amp;ev=PageView&amp;noscript=1"></noscript>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- Page title shown in the browser tab. Safe to edit. -->
@@ -46,18 +49,16 @@
 
     <!-- ================================================================
          CONTACT FORM
-         Powered by Netlify Forms — no backend code required. Submissions
-         are emailed to business@menace.media (set as the notification
-         address in the Netlify dashboard for this site, under
-         Project configuration > Forms > Form notifications). To change
-         where submissions go, update the notification there — this
-         markup doesn't need to change.
+         Submissions go to the "Contact" tab of the Google Sheet
+         "B Free Website Signups" (via the Apps Script web app in
+         content.json "formsEndpoint"), and an email alert goes to
+         business@menace.media.
          ================================================================ -->
     <section class="about-section reveal">
       <div class="contact-block">
         <p class="eyebrow">Contact</p>
         <h2 class="display contact-title">Send a message</h2>
-        <form name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="contact-form">
+        <form name="contact" method="POST" class="contact-form">
           <input type="hidden" name="form-name" value="contact">
           <p hidden>
             <label>Don't fill this out if you're human: <input name="bot-field"></label>

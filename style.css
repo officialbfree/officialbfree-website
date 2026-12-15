@@ -1299,3 +1299,8 @@ body.signup-open .signup-tab { opacity: 0; pointer-events: none; }
 /* home hero: native video file + click-through to YouTube */
 .hero-video-file { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .hero-clickable { cursor: pointer; }
+
+/* Contact form status line */
+.contact-status { margin-top: 14px; font-size: 0.95rem; }
+.contact-status.is-ok { color: #2f8f4e; }
+.contact-status.is-err { color: #c0392b; }
