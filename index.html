@@ -6,7 +6,22 @@
   <!-- Page title shown in the browser tab. Safe to edit. -->
   <title>B Free — Official Site</title>
   <meta name="description" content="Official site of B Free. Detroit hip-hop and R&B. Music, merch, booking.">
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon.ico" sizes="any">
+  <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="B Free">
+  <meta property="og:title" content="B Free — Official Site">
+  <meta property="og:description" content="Official site of B Free. Detroit hip-hop and R&B. Music, merch, booking.">
+  <meta property="og:url" content="https://officialbfree.com/">
+  <meta property="og:image" content="https://officialbfree.com/assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="B Free — Official Site">
+  <meta name="twitter:description" content="Official site of B Free. Detroit hip-hop and R&B. Music, merch, booking.">
+  <meta name="twitter:image" content="https://officialbfree.com/assets/og-image.jpg">
+  <meta name="theme-color" content="#12100d">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
@@ -38,7 +53,7 @@
            assets/hero-poster.jpg with a photo of your own using that
            same filename if you want a different fallback image. -->
       <div class="hero-video" id="hero-video">
-        <img class="hero-video-poster" src="assets/hero-poster.jpg" alt="">
+        <img class="hero-video-poster" alt="">
       </div>
 
       <div class="hero-overlay" aria-hidden="true"></div>
@@ -70,6 +85,42 @@
          content.json: change the title, cover or service links there.
          ================================================================ -->
     <section class="listen" id="listen" hidden></section>
+
+    <!-- ================================================================
+         SIGNUP — email + SMS list with a discount code.
+         Submissions land in Netlify > Forms > "signup" (export as CSV).
+         Percent, code and text come from "signup" in content.json.
+         ================================================================ -->
+    <section class="signup reveal">
+      <div class="signup-inner">
+        <div class="signup-copy">
+          <p class="eyebrow">Join the list</p>
+          <h2 class="display signup-title" data-signup="headline">Get 10% off</h2>
+          <p class="signup-sub" data-signup="subhead">Join the list for first access to merch drops, new music and shows, plus 10% off your order.</p>
+        </div>
+        <form name="signup" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="signup-form">
+          <input type="hidden" name="form-name" value="signup">
+          <input type="hidden" name="Page" value="home">
+          <p hidden><label>Don't fill this out if you're human: <input name="bot-field"></label></p>
+          <div class="signup-fields">
+            <input type="email" name="Email" placeholder="Email" autocomplete="email" required aria-label="Email">
+            <input type="tel" name="Phone" placeholder="Phone number" autocomplete="tel" required aria-label="Phone number">
+          </div>
+          <label class="signup-consent">
+            <input type="checkbox" name="Text and email consent" value="yes" required>
+            <span>Yes, send me texts and emails from B Free. Recurring automated marketing messages to the number provided. Consent is not a condition of purchase. Msg &amp; data rates may apply. Reply STOP to opt out.</span>
+          </label>
+          <button type="submit" class="btn btn-primary signup-btn">Unlock my discount</button>
+          <p class="signup-error" hidden>Something went wrong. Please try again.</p>
+        </form>
+        <div class="signup-done" hidden>
+          <p class="eyebrow">You're in</p>
+          <p class="signup-done-line">Your code: <b class="signup-code">BFREE10</b></p>
+          <p class="signup-sub">It's already applied to your cart on this device. Use the code at checkout anywhere else.</p>
+          <a class="btn btn-primary" href="store.html">Shop now</a>
+        </div>
+      </div>
+    </section>
 
   </main>
 

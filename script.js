@@ -359,6 +359,21 @@ var SITE_CONTENT = null;
      Sales tax (store.paypal.taxRate %) is added on the item subtotal. */
 
   var CART_KEY = "bfree-cart";
+  var DISCOUNT_KEY = "bfree-discount";
+  var ORDER_KEY = "bfree-last-order";
+
+  // Meta Pixel is added site-wide in Netlify (Snippet injection).
+  // These send shopping events to it when it's present.
+  function track(ev, params) {
+    try { if (typeof window.fbq === "function") window.fbq("track", ev, params || {}); } catch (e) {}
+  }
+  function signupCfg() { return SITE_CONTENT.signup || {}; }
+  function savedCode() { try { return localStorage.getItem(DISCOUNT_KEY) || ""; } catch (e) { return ""; } }
+  function saveCode(c) { try { localStorage.setItem(DISCOUNT_KEY, c); } catch (e) {} }
+  function validCode(c) {
+    var cfg = signupCfg();
+    return !!(c && cfg.code && String(c).trim().toUpperCase() === String(cfg.code).toUpperCase());
+  }
   // Stock per size comes from the product's "stock" in content.json.
   // A product without "stock" is treated as unlimited (e.g. stickers).
   function stockOf(p, size) {
@@ -397,9 +412,11 @@ var SITE_CONTENT = null;
       ship = units[top].first;
       for (var v = 0; v < units.length; v++) if (v !== top) ship += units[v].extra;
     }
+    var disc = 0;
+    if (validCode(savedCode())) disc = Math.round(sub * (parseFloat(signupCfg().discountPercent) || 0)) / 100;
     var rate = parseFloat(pp.taxRate) || 0;
-    var tax = Math.round(sub * rate) / 100;
-    return { sub: sub, ship: ship, tax: tax, total: sub + ship + tax, count: units.length };
+    var tax = Math.round((sub - disc) * rate) / 100;
+    return { sub: sub, disc: disc, ship: ship, tax: tax, total: sub - disc + ship + tax, count: units.length };
   }
 
   function checkoutPaypal(cart, products, pp) {
@@ -414,6 +431,9 @@ var SITE_CONTENT = null;
       "return": pp.thanksUrl || "", cancel_return: pp.cancelUrl || "",
       tax_cart: t.tax.toFixed(2)
     };
+    if (t.disc > 0) fields.discount_amount_cart = t.disc.toFixed(2);
+    try { localStorage.setItem(ORDER_KEY, JSON.stringify({ value: +t.total.toFixed(2), items: t.count })); } catch (e) {}
+    track("InitiateCheckout", { value: +t.total.toFixed(2), currency: pp.currency || "USD", num_items: t.count });
     for (var i = 0; i < cart.length; i++) {
       var n = i + 1, p = products[cart[i].i];
       fields["item_name_" + n] = p.name + (cart[i].s ? " - Size " + cart[i].s : "");
@@ -506,6 +526,13 @@ var SITE_CONTENT = null;
 
     if (/[?&]order=thanks/.test(window.location.search)) {
       cart = [];
+      try {
+        var last = JSON.parse(localStorage.getItem(ORDER_KEY) || "null");
+        if (last) {
+          track("Purchase", { value: last.value, currency: pp.currency || "USD", num_items: last.items });
+          localStorage.removeItem(ORDER_KEY);
+        }
+      } catch (e) {}
       var note = document.createElement("div");
       note.className = "order-thanks";
       note.innerHTML = "<strong>Order received &mdash; thank you!</strong> " +
@@ -566,12 +593,24 @@ var SITE_CONTENT = null;
       }
       list.innerHTML = rows;
       foot.innerHTML =
+        (t.disc > 0
+          ? '<p class="cart-code-on">Code <b>' + savedCode().toUpperCase() + "</b> applied</p>"
+          : '<form class="cart-code"><input type="text" placeholder="Discount code" aria-label="Discount code">' +
+            '<button type="submit">Apply</button></form><p class="cart-code-msg" hidden></p>') +
         '<dl class="cart-sum"><dt>Subtotal</dt><dd>' + money(t.sub) + "</dd>" +
+        (t.disc > 0 ? "<dt>Discount (" + (parseFloat(signupCfg().discountPercent) || 0) + "% off)</dt><dd>&minus;" + money(t.disc) + "</dd>" : "") +
         "<dt>Shipping</dt><dd>" + money(t.ship) + "</dd>" +
         "<dt>Sales tax</dt><dd>" + money(t.tax) + "</dd>" +
         '<dt class="cart-total">Total</dt><dd class="cart-total">' + money(t.total) + "</dd></dl>" +
         '<button type="button" class="btn btn-primary cart-checkout">Checkout</button>' +
         '<p class="cart-pay-note">Secure checkout with PayPal or any debit/credit card.</p>';
+      var codeForm = foot.querySelector(".cart-code");
+      if (codeForm) codeForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var val = codeForm.querySelector("input").value;
+        if (validCode(val)) { saveCode(String(val).trim().toUpperCase()); draw(); }
+        else { var m = foot.querySelector(".cart-code-msg"); m.textContent = "That code isn't valid."; m.hidden = false; }
+      });
       foot.querySelector(".cart-checkout").addEventListener("click", function () {
         checkoutPaypal(cart, products, pp);
       });
@@ -616,6 +655,7 @@ var SITE_CONTENT = null;
           for (var c = 0; c < cart.length; c++) if (cart[c].i === idx && cart[c].s === size) found = cart[c];
           if (found) found.q++; else cart.push({ i: idx, n: prod.name, s: size, q: 1 });
           saveCart(cart); draw();
+          track("AddToCart", { value: priceOf(prod), currency: pp.currency || "USD", content_name: prod.name + (size ? " - " + size : "") });
           btn.textContent = "Added ✓";
           btn.classList.add("is-added");
           fab.classList.remove("bump"); void fab.offsetWidth; fab.classList.add("bump");
@@ -624,6 +664,7 @@ var SITE_CONTENT = null;
       })(boxes[b]);
     }
     draw();
+    window.__bfreeCartRedraw = draw;
   }
 
   function renderAbout() {
@@ -810,11 +851,24 @@ var SITE_CONTENT = null;
      loads silent. enablejsapi=1 lets the #hero-sound-toggle button send
      mute/unMute commands to the player via postMessage so a visitor can
      turn the sound on with one click. */
+  /* Placeholder shown while the background video loads: the video's own
+     YouTube thumbnail (falls back to the smaller one if needed). */
+  function setHeroPoster(wrap, id) {
+    var img = wrap.querySelector(".hero-video-poster");
+    if (!img) return;
+    img.onerror = function () {
+      img.onerror = null;
+      img.src = "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";
+    };
+    img.src = "https://i.ytimg.com/vi/" + id + "/maxresdefault.jpg";
+  }
+
   function renderHeroVideo() {
     var wrap = byId("hero-video");
     if (!wrap) return;
     var id = SITE_CONTENT.home.heroYoutubeId;
     if (!filled(id)) return;
+    setHeroPoster(wrap, id);
 
     var origin = window.location.origin;
     var src = "https://www.youtube-nocookie.com/embed/" + id +
@@ -847,6 +901,7 @@ var SITE_CONTENT = null;
     if (!wrap) return;
     var id = SITE_CONTENT.music.heroYoutubeId;
     if (!filled(id)) return;
+    setHeroPoster(wrap, id);
 
     var origin = window.location.origin;
     var src = "https://www.youtube.com/embed/" + id +
@@ -874,6 +929,7 @@ var SITE_CONTENT = null;
     if (!wrap) return;
     var id = SITE_CONTENT.store.heroYoutubeId;
     if (!filled(id)) return;
+    setHeroPoster(wrap, id);
 
     var origin = window.location.origin;
     var src = "https://www.youtube.com/embed/" + id +
@@ -894,6 +950,50 @@ var SITE_CONTENT = null;
     setupHeroSound(iframe, byId("hero-sound-toggle-store"));
   }
 
+  /* ---------- email + SMS signup ----------
+     Posts to Netlify Forms ("signup"), then shows the discount code and
+     saves it so the cart applies it automatically on this device. */
+  function setupSignup() {
+    var cfg = signupCfg();
+    var blocks = document.querySelectorAll(".signup");
+    for (var b = 0; b < blocks.length; b++) {
+      (function (box) {
+        var heads = box.querySelectorAll("[data-signup]");
+        for (var h = 0; h < heads.length; h++) {
+          var key = heads[h].getAttribute("data-signup");
+          if (filled(cfg[key])) heads[h].textContent = cfg[key];
+        }
+        var form = box.querySelector(".signup-form");
+        var done = box.querySelector(".signup-done");
+        var err = box.querySelector(".signup-error");
+        var codeEl = box.querySelector(".signup-code");
+        if (codeEl && cfg.code) codeEl.textContent = cfg.code;
+        if (validCode(savedCode())) { form.hidden = true; done.hidden = false; }
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          err.hidden = true;
+          var btn = form.querySelector(".signup-btn");
+          btn.disabled = true;
+          var body = new URLSearchParams(new FormData(form)).toString();
+          fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body })
+            .then(function (r) {
+              if (!r.ok) throw new Error("status " + r.status);
+              saveCode(String(cfg.code || "").toUpperCase());
+              track("Lead", { content_name: "Email + SMS signup", value: 0, currency: "USD" });
+              var all = document.querySelectorAll(".signup");
+              for (var a = 0; a < all.length; a++) {
+                all[a].querySelector(".signup-form").hidden = true;
+                all[a].querySelector(".signup-done").hidden = false;
+              }
+              if (window.__bfreeCartRedraw) window.__bfreeCartRedraw();
+            })
+            .catch(function () { err.hidden = false; })
+            .then(function () { btn.disabled = false; });
+        });
+      })(blocks[b]);
+    }
+  }
+
   function init() {
     renderNav();
     renderFooter();
@@ -904,6 +1004,7 @@ var SITE_CONTENT = null;
     if (page === "store") renderStore();
     if (page === "about") renderAbout();
 
+    setupSignup();
     setupReveals();
     renderHeroVideo();
     renderMusicHeroVideo();

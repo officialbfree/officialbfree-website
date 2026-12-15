@@ -126,6 +126,12 @@
       { "title": "Motor City Menace", "year": "2018", "type": "Album", "image": "https://i.scdn.co/image/ab67616d0000b2739c03ff5d8217438627d476cd", "url": "https://open.spotify.com/album/5xnewZjZnvxEj912HxshWx" }
     ]
   },
+  "signup": {
+    "discountPercent": 10,
+    "code": "BFREE10",
+    "headline": "Get 10% off",
+    "subhead": "Join the list for first access to merch drops, new music and shows, plus 10% off your order."
+  },
   "store": {
     "heroYoutubeId": "lWAsoFatIo0",
     "paypal": {
