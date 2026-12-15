@@ -86,41 +86,14 @@
          ================================================================ -->
     <section class="listen" id="listen" hidden></section>
 
-    <!-- ================================================================
-         SIGNUP — email + SMS list with a discount code.
-         Submissions land in Netlify > Forms > "signup" (export as CSV).
-         Percent, code and text come from "signup" in content.json.
-         ================================================================ -->
-    <section class="signup reveal">
-      <div class="signup-inner">
-        <div class="signup-copy">
-          <p class="eyebrow">Join the list</p>
-          <h2 class="display signup-title" data-signup="headline">Get 10% off</h2>
-          <p class="signup-sub" data-signup="subhead">Join the list for first access to merch drops, new music and shows, plus 10% off your order.</p>
-        </div>
-        <form name="signup" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="signup-form">
-          <input type="hidden" name="form-name" value="signup">
-          <input type="hidden" name="Page" value="home">
-          <p hidden><label>Don't fill this out if you're human: <input name="bot-field"></label></p>
-          <div class="signup-fields">
-            <input type="email" name="Email" placeholder="Email" autocomplete="email" required aria-label="Email">
-            <input type="tel" name="Phone" placeholder="Phone number" autocomplete="tel" required aria-label="Phone number">
-          </div>
-          <label class="signup-consent">
-            <input type="checkbox" name="Text and email consent" value="yes" required>
-            <span>Yes, send me texts and emails from B Free. Recurring automated marketing messages to the number provided. Consent is not a condition of purchase. Msg &amp; data rates may apply. Reply STOP to opt out.</span>
-          </label>
-          <button type="submit" class="btn btn-primary signup-btn">Unlock my discount</button>
-          <p class="signup-error" hidden>Something went wrong. Please try again.</p>
-        </form>
-        <div class="signup-done" hidden>
-          <p class="eyebrow">You're in</p>
-          <p class="signup-done-line">Your code: <b class="signup-code">BFREE10</b></p>
-          <p class="signup-sub">It's already applied to your cart on this device. Use the code at checkout anywhere else.</p>
-          <a class="btn btn-primary" href="store.html">Shop now</a>
-        </div>
-      </div>
-    </section>
+    <!-- Hidden copy of the signup form so Netlify keeps detecting it.
+         The real form is the pop-up that script.js adds to every page. -->
+    <form name="signup" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="hidden" name="form-name" value="signup">
+      <input name="bot-field"><input name="Page"><input type="email" name="Email"><input type="tel" name="Phone">
+      <input type="checkbox" name="Text and email consent" value="yes">
+    </form>
+
 
   </main>
 

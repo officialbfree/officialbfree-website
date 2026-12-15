@@ -777,7 +777,15 @@ var SITE_CONTENT = null;
     var icon = toggle.querySelector(".hero-sound-icon");
     var muted = true;
 
+    var isVideo = iframe.tagName === "VIDEO";
     var send = function (func, args) {
+      if (isVideo) {
+        if (func === "mute") iframe.muted = true;
+        if (func === "unMute") iframe.muted = false;
+        if (func === "setVolume") iframe.volume = 1;
+        if (func === "playVideo") { var pr = iframe.play(); if (pr && pr.catch) pr.catch(function () {}); }
+        return;
+      }
       if (!iframe.contentWindow) return;
       iframe.contentWindow.postMessage(JSON.stringify({ event: "command", func: func, args: args || [] }), "*");
     };
@@ -867,6 +875,41 @@ var SITE_CONTENT = null;
     var wrap = byId("hero-video");
     if (!wrap) return;
     var id = SITE_CONTENT.home.heroYoutubeId;
+    var file = SITE_CONTENT.home.heroVideoFile;
+
+    // Native video file (loads fast, no YouTube branding). Clicking the
+    // video opens it on YouTube, where the play counts as a real view.
+    if (filled(file)) {
+      var poster = SITE_CONTENT.home.heroVideoPoster;
+      var posterImg = wrap.querySelector(".hero-video-poster");
+      if (posterImg && filled(poster)) posterImg.src = poster;
+      var vid = document.createElement("video");
+      vid.className = "hero-video-file";
+      vid.src = file;
+      if (filled(poster)) vid.poster = poster;
+      vid.muted = true;
+      vid.loop = true;
+      vid.autoplay = true;
+      vid.playsInline = true;
+      vid.setAttribute("playsinline", "");
+      vid.setAttribute("muted", "");
+      vid.setAttribute("preload", "auto");
+      vid.setAttribute("aria-hidden", "true");
+      wrap.appendChild(vid);
+      var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {});
+
+      if (filled(id)) {
+        var hero = wrap.closest(".hero") || wrap;
+        hero.classList.add("hero-clickable");
+        hero.addEventListener("click", function (e) {
+          if (e.target.closest("button, a, input, label")) return;   // sound buttons etc.
+          window.open("https://www.youtube.com/watch?v=" + id, "_blank", "noopener");
+        });
+      }
+      setupHeroSound(vid, byId("hero-sound-toggle"));
+      return;
+    }
+
     if (!filled(id)) return;
     setHeroPoster(wrap, id);
 
@@ -953,7 +996,97 @@ var SITE_CONTENT = null;
   /* ---------- email + SMS signup ----------
      Posts to Netlify Forms ("signup"), then shows the discount code and
      saves it so the cart applies it automatically on this device. */
+  var DISMISS_KEY = "bfree-signup-dismissed";
+  var DISMISS_DAYS = 3;
+
+  /* Pop-up with the signup form, like clothing sites. Opens once per visit
+     after a few seconds or a bit of scrolling; closing it hides it for
+     3 days. A small "10% off" tab in the corner reopens it anytime. */
+  function buildSignupModal() {
+    if (document.querySelector(".signup-modal")) return;
+    var cfg = signupCfg();
+    if (!filled(cfg.code)) return;
+    var page = document.body.getAttribute("data-page") || "";
+    var wrap = document.createElement("div");
+    wrap.className = "signup-modal";
+    wrap.setAttribute("role", "dialog");
+    wrap.setAttribute("aria-modal", "true");
+    wrap.setAttribute("aria-label", "Join the list");
+    wrap.innerHTML =
+      '<div class="signup-backdrop" data-close></div>' +
+      '<div class="signup-card signup">' +
+        '<button type="button" class="signup-x" data-close aria-label="Close">&times;</button>' +
+        '<div class="signup-copy">' +
+          '<p class="eyebrow">Join the list</p>' +
+          '<h2 class="display signup-title" data-signup="headline">Get 10% off</h2>' +
+          '<p class="signup-sub" data-signup="subhead"></p>' +
+        "</div>" +
+        '<form name="signup" method="POST" class="signup-form">' +
+          '<input type="hidden" name="form-name" value="signup">' +
+          '<input type="hidden" name="Page" value="' + page + '">' +
+          '<p hidden><label>Don\'t fill this out if you\'re human: <input name="bot-field"></label></p>' +
+          '<div class="signup-fields">' +
+            '<input type="email" name="Email" placeholder="Email" autocomplete="email" required aria-label="Email">' +
+            '<input type="tel" name="Phone" placeholder="Phone number" autocomplete="tel" required aria-label="Phone number">' +
+          "</div>" +
+          '<label class="signup-consent"><input type="checkbox" name="Text and email consent" value="yes" required>' +
+            "<span>Yes, send me texts and emails from B Free. Recurring automated marketing messages to the number provided. " +
+            "Consent is not a condition of purchase. Msg &amp; data rates may apply. Reply STOP to opt out.</span></label>" +
+          '<button type="submit" class="btn btn-primary signup-btn">Unlock my discount</button>' +
+          '<p class="signup-error" hidden>Something went wrong. Please try again.</p>' +
+          '<button type="button" class="signup-nothanks" data-close>No thanks</button>' +
+        "</form>" +
+        '<div class="signup-done" hidden>' +
+          '<p class="eyebrow">You\'re in</p>' +
+          '<p class="signup-done-line">Your code: <b class="signup-code"></b></p>' +
+          '<p class="signup-sub">It\'s already applied to your cart on this device. Use the code at checkout anywhere else.</p>' +
+          '<a class="btn btn-primary" href="store.html">Shop now</a>' +
+        "</div>" +
+      "</div>";
+    document.body.appendChild(wrap);
+
+    var tab = document.createElement("button");
+    tab.type = "button";
+    tab.className = "signup-tab";
+    tab.textContent = (parseFloat(cfg.discountPercent) || 0) + "% off";
+    document.body.appendChild(tab);
+
+    function open() {
+      document.body.classList.add("signup-open");
+      var first = wrap.querySelector(".signup-form:not([hidden]) input[type=email]");
+      if (first) setTimeout(function () { try { first.focus({ preventScroll: true }); } catch (e) {} }, 300);
+    }
+    function close() {
+      document.body.classList.remove("signup-open");
+      try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch (e) {}
+    }
+    wrap.addEventListener("click", function (e) { if (e.target.closest("[data-close]")) close(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && document.body.classList.contains("signup-open")) close(); });
+    tab.addEventListener("click", open);
+
+    var signedUp = validCode(savedCode());
+    if (signedUp) tab.hidden = true;
+    var dismissed = 0;
+    try { dismissed = +localStorage.getItem(DISMISS_KEY) || 0; } catch (e) {}
+    var recentlyClosed = Date.now() - dismissed < DISMISS_DAYS * 864e5;
+    if (!signedUp && !recentlyClosed) {
+      var shown = false;
+      var show = function () {
+        if (shown) return; shown = true;
+        window.removeEventListener("scroll", onScroll);
+        open();
+      };
+      var onScroll = function () {
+        var h = document.documentElement.scrollHeight - window.innerHeight;
+        if (h > 0 && window.scrollY / h > 0.35) show();
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      setTimeout(show, 6000);
+    }
+  }
+
   function setupSignup() {
+    buildSignupModal();
     var cfg = signupCfg();
     var blocks = document.querySelectorAll(".signup");
     for (var b = 0; b < blocks.length; b++) {
@@ -985,6 +1118,8 @@ var SITE_CONTENT = null;
                 all[a].querySelector(".signup-form").hidden = true;
                 all[a].querySelector(".signup-done").hidden = false;
               }
+              var tabEl = document.querySelector(".signup-tab");
+              if (tabEl) tabEl.hidden = true;
               if (window.__bfreeCartRedraw) window.__bfreeCartRedraw();
             })
             .catch(function () { err.hidden = false; })

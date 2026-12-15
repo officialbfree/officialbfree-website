@@ -11,6 +11,8 @@
   ],
   "home": {
     "heroYoutubeId": "3v9jFnB9-m4",
+    "heroVideoFile": "assets/video/comfy-cozy-hero.mp4",
+    "heroVideoPoster": "assets/video/comfy-cozy-poster.jpg",
     "heroPoster": "assets/hero-poster.jpg",
     "headline": "B Free",
     "subhead": "",

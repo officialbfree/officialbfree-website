@@ -43,6 +43,8 @@ collections:
               - { label: "Hero Poster Image", name: "heroPoster", widget: "image" }
               - { label: "Headline", name: "headline", widget: "string" }
               - { label: "Hero Subhead", name: "subhead", widget: "string" }
+              - { label: "Hero video file (mp4, plays in background)", name: "heroVideoFile", widget: "file", required: false }
+              - { label: "Hero video still image", name: "heroVideoPoster", widget: "image", required: false }
               - label: "Listen Block (under the carousel)"
                 name: "listen"
                 widget: "object"

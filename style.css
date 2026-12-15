@@ -1266,3 +1266,36 @@ a.footer-email:hover { color: var(--accent); border-color: var(--accent); }
 }
 .cart-code-msg { color: var(--accent); font-size: 0.78rem; margin: -0.6rem 0 0.9rem; }
 .cart-code-on { font-size: 0.8rem; color: var(--accent); margin-bottom: 0.9rem; }
+
+
+/* ---------- signup pop-up ---------- */
+.signup-modal { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 1.2rem;
+  opacity: 0; pointer-events: none; transition: opacity 0.3s var(--ease); }
+body.signup-open .signup-modal { opacity: 1; pointer-events: auto; }
+.signup-backdrop { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.65); }
+.signup-card.signup {
+  position: relative; width: min(460px, 100%); max-height: calc(100vh - 2.4rem); overflow-y: auto;
+  background: var(--bg-elev); border: 1px solid var(--line); padding: 2.4rem 2rem 1.8rem;
+  border-top: 0; display: flex; flex-direction: column; gap: 1.4rem;
+  transform: translateY(14px); transition: transform 0.35s var(--ease);
+}
+body.signup-open .signup-card { transform: none; }
+.signup-card .signup-title { font-size: clamp(2.2rem, 8vw, 3.2rem); }
+.signup-card .signup-fields { grid-template-columns: 1fr; }
+.signup-card .signup-btn { align-self: stretch; justify-content: center; }
+.signup-x { position: absolute; top: 0.6rem; right: 0.8rem; background: none; border: 0; color: var(--text); font-size: 2rem; line-height: 1; cursor: pointer; }
+.signup-nothanks { background: none; border: 0; color: var(--dim); font: inherit; font-size: 0.78rem; text-decoration: underline; cursor: pointer; align-self: center; }
+.signup-card .signup-done .btn { align-self: stretch; justify-content: center; }
+.signup-tab {
+  position: fixed; left: clamp(1rem, 3vw, 2rem); bottom: clamp(1rem, 3vw, 2rem); z-index: 110;
+  height: 2.7rem; padding: 0 1.1rem; border-radius: 999px; border: 0; cursor: pointer;
+  background: var(--accent); color: #12100d; font: inherit; font-size: 0.75rem; font-weight: 800;
+  letter-spacing: 0.14em; text-transform: uppercase; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.signup-tab[hidden] { display: none; }
+body.signup-open .signup-tab { opacity: 0; pointer-events: none; }
+
+
+/* home hero: native video file + click-through to YouTube */
+.hero-video-file { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.hero-clickable { cursor: pointer; }
