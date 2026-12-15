@@ -366,6 +366,16 @@ var SITE_CONTENT = null;
   // These send shopping events to it when it's present.
   function track(ev, params) {
     try { if (typeof window.fbq === "function") window.fbq("track", ev, params || {}); } catch (e) {}
+    // Same events to Google Analytics, using its standard names.
+    try {
+      if (typeof window.gtag !== "function") return;
+      var p = params || {}, map = { Lead: "generate_lead", AddToCart: "add_to_cart", InitiateCheckout: "begin_checkout", Purchase: "purchase" };
+      var g = { currency: p.currency || "USD" };
+      if (p.value != null) g.value = p.value;
+      if (p.content_name) g.items = [{ item_name: p.content_name }];
+      if (ev === "Purchase") g.transaction_id = "bf-" + Date.now();
+      window.gtag("event", map[ev] || ev, g);
+    } catch (e) {}
   }
   function signupCfg() { return SITE_CONTENT.signup || {}; }
   function savedCode() { try { return localStorage.getItem(DISCOUNT_KEY) || ""; } catch (e) { return ""; } }
