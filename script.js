@@ -1251,7 +1251,7 @@ var SITE_CONTENT = null;
   }
 
   function boot() {
-    fetch("content.json")
+    fetch("content.json", { cache: "no-cache" })
       .then(function (res) { return res.json(); })
       .then(function (data) {
         SITE_CONTENT = data;
