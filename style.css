@@ -805,7 +805,7 @@ a.stream-link:hover {
   display: block;
   aspect-ratio: 4 / 5;
   overflow: hidden;
-  background: var(--bg-elev);
+  background: transparent;
 }
 .product-media img {
   width: 100%;
@@ -1337,7 +1337,7 @@ body.signup-open .signup-tab { opacity: 0; pointer-events: none; }
 .qv-card { position: relative; display: grid; grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); gap: 28px; width: min(1080px, 100%);
   max-height: calc(100svh - 40px); overflow: auto; background: var(--bg, #12100d); border: 1px solid var(--line, #333); border-radius: 18px; padding: 24px; }
 .qv-close { position: absolute; top: 10px; right: 14px; z-index: 2; background: none; border: 0; color: var(--text); font-size: 2rem; line-height: 1; cursor: pointer; }
-.qv-zoom { position: relative; aspect-ratio: 1 / 1; border-radius: 12px; background-color: #1b1915; background-repeat: no-repeat; background-size: 175%;
+.qv-zoom { position: relative; aspect-ratio: 1 / 1; border-radius: 12px; background-color: transparent; background-repeat: no-repeat; background-size: 175%;
   overflow: hidden; cursor: zoom-in; display: flex; align-items: center; justify-content: center; }
 .qv-zoom img { max-width: 92%; max-height: 92%; object-fit: contain; transition: opacity .15s; }
 .qv-zoom.is-zoomed img { opacity: 0; }
@@ -1356,3 +1356,26 @@ body.qv-open { overflow: hidden; }
   .qv-card { grid-template-columns: 1fr; gap: 14px; border-radius: 18px 18px 0 0; padding: 18px; max-height: 94svh; }
   .qv-info { padding-top: 0; }
 }
+
+/* Music page release pop-up */
+.discography-item { cursor: pointer; }
+.rel-pop { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.rel-pop[hidden] { display: none; }
+.rel-shade { position: absolute; inset: 0; background: rgba(10,9,7,0.82); backdrop-filter: blur(4px); }
+.rel-card { position: relative; width: min(440px, 100%); max-height: calc(100svh - 40px); overflow: auto; background: var(--bg);
+  border: 1px solid var(--line); border-radius: 18px; padding: 22px; text-align: center; }
+.rel-close { position: absolute; top: 8px; right: 12px; background: none; border: 0; color: var(--text); font-size: 2rem; line-height: 1; cursor: pointer; }
+.rel-cover { width: min(240px, 70%); aspect-ratio: 1; object-fit: cover; border-radius: 10px; box-shadow: 0 12px 40px rgba(0,0,0,.5); }
+.rel-meta { margin-top: 14px; font-size: 0.72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.rel-title { font-size: 1.35rem; line-height: 1.15; margin-top: 4px; }
+.rel-prompt { color: var(--muted, #aaa); font-size: .85rem; margin: 6px 0 12px; }
+.rel-list { list-style: none; padding: 0; margin: 0; text-align: left; }
+.rel-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 2px; border-top: 1px solid var(--line); }
+.rel-service { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.rel-service img { width: 22px; height: 22px; }
+.rel-btn { padding: 7px 16px; border-radius: 999px; border: 1px solid var(--line); color: var(--text); font-size: .8rem; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase; text-decoration: none; transition: background .2s, border-color .2s; }
+.rel-btn:hover { background: var(--accent); border-color: var(--accent); color: #12100d; }
+@media (max-width: 760px) { .rel-pop { padding: 0; align-items: flex-end; } .rel-card { border-radius: 18px 18px 0 0; max-height: 92svh; } }
+/* Store: products sit flush on the page (no tinted box behind them) */
+.product-media img, .qv-zoom img, .cart-item img, .hl-btn img, .rel-service img, .listen-icon { background: transparent; }

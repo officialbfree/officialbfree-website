@@ -351,7 +351,9 @@ var SITE_CONTENT = null;
           year: "Out now",
           image: m.coverImage,
           url: currentUrl,
-          current: true
+          current: true,
+          links: m.currentLinks,
+          slug: m.currentSlug
         });
       }
 
@@ -359,7 +361,7 @@ var SITE_CONTENT = null;
       for (var i = 0; i < releases.length; i++) {
         var r = releases[i];
         cards += '<a class="discography-item' + (r.current ? " discography-current" : "") +
-          '" data-filter="' + r.type + '" href="' + r.url + '"' + linkAttrs(r.url) + ">" +
+          '" data-filter="' + r.type + '" data-i="' + i + '" href="' + r.url + '"' + linkAttrs(r.url) + ">" +
           '<div class="discography-art"><img src="' + r.image + '" alt="' + r.title +
           ' cover art" loading="lazy"></div>' +
           '<p class="discography-name">' + r.title + "</p>" +
@@ -368,7 +370,63 @@ var SITE_CONTENT = null;
       }
       discoGrid.innerHTML = cards;
       initCatalogFilter("discography-filters", "discography-grid", ".discography-item");
+      setupReleasePopup(discoGrid, releases);
     }
+  }
+
+  /* Music page: clicking a release opens a pop-up with every platform it's on
+     (and the music video if there is one). music.html#<slug> opens it directly,
+     e.g. music.html#comfy-cozy. */
+  var PLATFORM_ICONS = { "Apple Music": "apple-music", "Spotify": "spotify", "YouTube Music": "youtube-music",
+    "SoundCloud": "soundcloud", "Deezer": "deezer", "Audiomack": "audiomack", "Qobuz": "music" };
+  function setupReleasePopup(grid, releases) {
+    var pop = document.createElement("div");
+    pop.className = "rel-pop"; pop.hidden = true;
+    pop.setAttribute("role", "dialog"); pop.setAttribute("aria-modal", "true"); pop.setAttribute("aria-label", "Listen");
+    pop.innerHTML = '<div class="rel-shade"></div><div class="rel-card"><button type="button" class="rel-close" aria-label="Close">&times;</button>' +
+      '<img class="rel-cover" alt=""><p class="rel-meta"></p><h2 class="rel-title"></h2><p class="rel-prompt">Choose your music service</p>' +
+      '<ul class="rel-list"></ul></div>';
+    document.body.appendChild(pop);
+    var lastFocus = null;
+    function slugOf(r) { return r.slug || String(r.title).toLowerCase().replace(/ø/g, "o").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+    function open(i, fromHash) {
+      var r = releases[i];
+      if (!r || !r.links || !Object.keys(r.links).length) return false;
+      lastFocus = document.activeElement;
+      pop.querySelector(".rel-cover").src = r.image;
+      pop.querySelector(".rel-cover").alt = r.title + " cover art";
+      pop.querySelector(".rel-title").textContent = r.title;
+      pop.querySelector(".rel-meta").textContent = r.type + " \u2022 " + r.year;
+      var rows = "";
+      for (var name in r.links) {
+        var u = r.links[name];
+        rows += '<li class="rel-row"><span class="rel-service"><img src="assets/icons/' + (PLATFORM_ICONS[name] || "music") + '.svg" alt="" aria-hidden="true">' + name + "</span>" +
+          '<a class="rel-btn" href="' + u + '"' + linkAttrs(u) + ">Play</a></li>";
+      }
+      if (filled(r.video)) rows += '<li class="rel-row rel-video"><span class="rel-service"><img src="assets/icons/youtube.svg" alt="" aria-hidden="true">Music video</span>' +
+        '<a class="rel-btn" href="' + r.video + '"' + linkAttrs(r.video) + ">Watch</a></li>";
+      pop.querySelector(".rel-list").innerHTML = rows;
+      pop.hidden = false; document.body.classList.add("qv-open");
+      if (!fromHash && history.replaceState) history.replaceState(null, "", "#" + slugOf(r));
+      pop.querySelector(".rel-close").focus();
+      track("ViewContent", { content_name: r.title, content_category: "music" });
+      return true;
+    }
+    function close() {
+      if (pop.hidden) return;
+      pop.hidden = true; document.body.classList.remove("qv-open");
+      if (history.replaceState) history.replaceState(null, "", location.pathname + location.search);
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+    grid.addEventListener("click", function (e) {
+      var a = e.target.closest(".discography-item"); if (!a) return;
+      if (open(+a.getAttribute("data-i"))) e.preventDefault();
+    });
+    pop.querySelector(".rel-shade").addEventListener("click", close);
+    pop.querySelector(".rel-close").addEventListener("click", close);
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+    var want = decodeURIComponent(location.hash.replace("#", ""));
+    if (want) for (var k = 0; k < releases.length; k++) if (slugOf(releases[k]) === want) { open(k, true); break; }
   }
 
   /* ---------- store + cart ----------
