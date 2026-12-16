@@ -636,8 +636,8 @@ var SITE_CONTENT = null;
       } catch (e) {}
       var note = document.createElement("div");
       note.className = "order-thanks";
-      note.innerHTML = "<strong>Order received &mdash; thank you!</strong> " +
-        "PayPal is emailing you a receipt. Your order ships soon.";
+      note.innerHTML = "<strong>Thank you for your payment!</strong> " +
+        "Your transaction has been completed, and PayPal has emailed you a receipt for your purchase. Your order ships from Detroit soon.";
       var layout = grid.closest(".catalog-layout") || grid;
       layout.parentNode.insertBefore(note, layout);
     }
