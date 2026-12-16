@@ -848,7 +848,8 @@ var SITE_CONTENT = null;
 
     var bioPhoto = byId("bio-photo");
     if (bioPhoto && filled(a.bioPhoto)) {
-      bioPhoto.innerHTML = '<img src="' + a.bioPhoto + '" alt="' + SITE_CONTENT.artistName + '">';
+      // Opens full size in a new tab, same as the press photos.
+      bioPhoto.innerHTML = '<a href="' + a.bioPhoto + '" target="_blank" rel="noopener"><img src="' + a.bioPhoto + '" alt="' + SITE_CONTENT.artistName + '"></a>';
       // Polaroid scans keep their whole white frame instead of being cropped.
       if (/polaroid/i.test(a.bioPhoto)) bioPhoto.classList.add("is-polaroid");
       bioPhoto.hidden = false;

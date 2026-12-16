@@ -731,27 +731,6 @@
     },
     "products": [
       {
-        "name": "Play 4 Keeps Tee (Black)",
-        "price": "$30",
-        "category": "Apparel",
-        "material": "100% Cotton",
-        "image": "assets/play-4-keeps-tee-black.png",
-        "sizes": [
-          "S",
-          "M",
-          "L",
-          "XL",
-          "XXL"
-        ],
-        "stock": {
-          "S": 1,
-          "M": 2,
-          "L": 0,
-          "XL": 0,
-          "XXL": 0
-        }
-      },
-      {
         "name": "Play 4 Keeps Tee (White)",
         "price": "$30",
         "category": "Apparel",
@@ -769,6 +748,27 @@
           "M": 3,
           "L": 3,
           "XL": 2,
+          "XXL": 0
+        }
+      },
+      {
+        "name": "Play 4 Keeps Tee (Black)",
+        "price": "$30",
+        "category": "Apparel",
+        "material": "100% Cotton",
+        "image": "assets/play-4-keeps-tee-black.png",
+        "sizes": [
+          "S",
+          "M",
+          "L",
+          "XL",
+          "XXL"
+        ],
+        "stock": {
+          "S": 1,
+          "M": 2,
+          "L": 0,
+          "XL": 0,
           "XXL": 0
         }
       },

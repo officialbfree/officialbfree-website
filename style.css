@@ -1347,7 +1347,7 @@ body.signup-open .signup-tab { opacity: 0; pointer-events: none; }
 .qv-zoom.is-zoomed img { opacity: 0; }
 .qv-zoom.is-zoomed { cursor: zoom-out; }
 .qv-zoom:not(.is-zoomed) { background-size: 0 0; }
-.qv-zoom img { max-width: 100%; max-height: 100%; }
+.qv-zoom img { position: absolute; inset: 6%; width: 88%; height: 88%; max-width: none; max-height: none; object-fit: contain; }
 .qv-info { display: flex; flex-direction: column; gap: 8px; padding-top: 18px; }
 .qv-name { font-size: clamp(1.4rem, 3vw, 2rem); line-height: 1.1; }
 .qv-price { font-size: 1.25rem; font-weight: 700; }
@@ -1383,3 +1383,4 @@ body.qv-open { overflow: hidden; }
 @media (max-width: 760px) { .rel-pop { padding: 0; align-items: flex-end; } .rel-card { border-radius: 18px 18px 0 0; max-height: 92svh; } }
 /* Store: products sit flush on the page (no tinted box behind them) */
 .product-media img, .qv-zoom img, .cart-item img, .hl-btn img, .rel-service img, .listen-icon { background: transparent; }
+.bio-photo > a { display: block; width: 100%; height: 100%; cursor: zoom-in; }
