@@ -26,8 +26,10 @@ var SITE_CONTENT = null;
   }
 
   function currentPage() {
+    // Works with both /music.html and the short /music addresses Cloudflare uses.
     var p = window.location.pathname.split("/").pop();
-    return p && p.indexOf(".html") !== -1 ? p : "index.html";
+    if (!p || p === "index") return "index.html";
+    return p.indexOf(".html") !== -1 ? p : p + ".html";
   }
 
   var SOCIAL_FULL  = { instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube" };
@@ -533,7 +535,7 @@ var SITE_CONTENT = null;
       }
 
       cards +=
-        '<article class="product reveal" data-filter="' + (filled(p.category) ? p.category : "") + '">' +
+        '<article class="product reveal" data-i="' + i + '" data-filter="' + (filled(p.category) ? p.category : "") + '">' +
           (live
             ? '<a class="product-media" href="' + p.buyLink + '"' + linkAttrs(p.buyLink) + ">" + media + "</a>"
             : '<div class="product-media">' + media + "</div>") +
@@ -705,6 +707,79 @@ var SITE_CONTENT = null;
     }
     draw();
     window.__bfreeCartRedraw = draw;
+    setupQuickView(products);
+  }
+
+  /* Product close-up (like a store's product page): click the photo or the
+     name to open a big zoomable view. The card's own size/add-to-cart box
+     moves into the view while it's open, so the cart works the same. */
+  function setupQuickView(products) {
+    var grid = byId("product-grid");
+    if (!grid || document.querySelector(".qv")) return;
+    var qv = document.createElement("div");
+    qv.className = "qv"; qv.hidden = true;
+    qv.setAttribute("role", "dialog"); qv.setAttribute("aria-modal", "true"); qv.setAttribute("aria-label", "Product details");
+    qv.innerHTML =
+      '<div class="qv-shade"></div>' +
+      '<div class="qv-card">' +
+        '<button type="button" class="qv-close" aria-label="Close">&times;</button>' +
+        '<div class="qv-zoom" tabindex="0" aria-label="Product photo. Move over it to zoom."><img alt=""></div>' +
+        '<div class="qv-info"><p class="qv-cat eyebrow"></p><h2 class="qv-name"></h2><p class="qv-price"></p>' +
+          '<p class="qv-mat"></p><p class="qv-note"></p><div class="qv-buy"></div>' +
+          '<p class="qv-tip">Tip: hover or tap the photo to zoom in.</p></div>' +
+      "</div>";
+    document.body.appendChild(qv);
+    var zoom = qv.querySelector(".qv-zoom"), img = zoom.querySelector("img");
+    var holder = null, box = null, lastFocus = null;
+
+    function open(i) {
+      var p = products[i], card = grid.querySelector('.product[data-i="' + i + '"]');
+      if (!p || !card) return;
+      lastFocus = document.activeElement;
+      img.src = p.image; img.alt = p.name;
+      zoom.style.backgroundImage = "url('" + p.image + "')";
+      zoom.classList.remove("is-zoomed");
+      qv.querySelector(".qv-cat").textContent = p.category || "";
+      qv.querySelector(".qv-name").textContent = p.name;
+      qv.querySelector(".qv-price").textContent = p.price || "";
+      var mat = qv.querySelector(".qv-mat"); mat.textContent = p.material || ""; mat.hidden = !filled(p.material);
+      var note = qv.querySelector(".qv-note"); note.textContent = p.note || ""; note.hidden = !filled(p.note);
+      box = card.querySelector(".product-buybox");
+      if (box) { holder = document.createComment("buybox"); box.parentNode.insertBefore(holder, box); qv.querySelector(".qv-buy").appendChild(box); }
+      qv.hidden = false; document.body.classList.add("qv-open");
+      qv.querySelector(".qv-close").focus();
+      track("ViewContent", { content_name: p.name, content_category: p.category || "store", value: priceOf(p), currency: "USD" });
+    }
+    function close() {
+      if (qv.hidden) return;
+      if (box && holder) { holder.parentNode.insertBefore(box, holder); holder.parentNode.removeChild(holder); }
+      box = holder = null; qv.hidden = true; document.body.classList.remove("qv-open");
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+    grid.addEventListener("click", function (e) {
+      var t = e.target.closest(".product-media, .product-name");
+      if (!t || t.tagName === "A") return;
+      var card = t.closest(".product"); if (card) open(+card.getAttribute("data-i"));
+    });
+    var items = grid.querySelectorAll(".product-media, .product-name");
+    for (var k = 0; k < items.length; k++) { items[k].setAttribute("tabindex", "0"); items[k].setAttribute("role", "button"); }
+    grid.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      var t = e.target.closest(".product-media, .product-name"); if (!t) return;
+      e.preventDefault(); open(+t.closest(".product").getAttribute("data-i"));
+    });
+    qv.querySelector(".qv-shade").addEventListener("click", close);
+    qv.querySelector(".qv-close").addEventListener("click", close);
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+    // zoom: follow the pointer on computers, tap to toggle on phones
+    function setPos(x, y) {
+      var r = zoom.getBoundingClientRect();
+      zoom.style.backgroundPosition = (Math.max(0, Math.min(1, (x - r.left) / r.width)) * 100) + "% " + (Math.max(0, Math.min(1, (y - r.top) / r.height)) * 100) + "%";
+    }
+    zoom.addEventListener("mousemove", function (e) { zoom.classList.add("is-zoomed"); setPos(e.clientX, e.clientY); });
+    zoom.addEventListener("mouseleave", function () { zoom.classList.remove("is-zoomed"); });
+    zoom.addEventListener("click", function (e) { if (e.pointerType === "mouse" || matchMedia("(hover: hover)").matches) return; zoom.classList.toggle("is-zoomed"); setPos(e.clientX, e.clientY); });
+    zoom.addEventListener("touchmove", function (e) { if (!zoom.classList.contains("is-zoomed")) return; e.preventDefault(); setPos(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
   }
 
   function renderAbout() {
@@ -991,9 +1066,36 @@ var SITE_CONTENT = null;
      of the privacy-enhanced youtube-nocookie.com domain the home page
      uses) because that domain would not load this video's player at
      all when this was tested. */
+  // Native background video for a page hero (1080p on computers, 720p on phones).
+  // cfg needs heroVideoFile (+ optional heroVideoFileMobile, heroVideoPoster, heroYoutubeId).
+  function renderNativeHero(wrap, cfg, toggle) {
+    if (!wrap || !cfg || !filled(cfg.heroVideoFile)) return false;
+    var file = cfg.heroVideoFile;
+    if (filled(cfg.heroVideoFileMobile) && window.matchMedia && window.matchMedia("(max-width: 760px)").matches) file = cfg.heroVideoFileMobile;
+    var posterImg = wrap.querySelector(".hero-video-poster");
+    if (posterImg && filled(cfg.heroVideoPoster)) posterImg.src = cfg.heroVideoPoster;
+    var vid = document.createElement("video");
+    vid.className = "hero-video-file";
+    vid.src = file;
+    if (filled(cfg.heroVideoPoster)) vid.poster = cfg.heroVideoPoster;
+    vid.muted = true; vid.loop = true; vid.autoplay = true; vid.playsInline = true;
+    vid.setAttribute("playsinline", ""); vid.setAttribute("muted", "");
+    vid.setAttribute("preload", "auto"); vid.setAttribute("aria-hidden", "true");
+    wrap.appendChild(vid);
+    var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {});
+    if (filled(cfg.heroYoutubeId)) makeHeroClickable(wrap, cfg.heroYoutubeId);
+    if (toggle) setupHeroSound(vid, toggle);
+    return true;
+  }
+
+  function renderAboutHeroVideo() {
+    renderNativeHero(byId("hero-video-about"), SITE_CONTENT.about, null);
+  }
+
   function renderMusicHeroVideo() {
     var wrap = byId("hero-video-music");
     if (!wrap) return;
+    if (renderNativeHero(wrap, SITE_CONTENT.music, byId("hero-sound-toggle-music"))) return;
     var id = SITE_CONTENT.music.heroYoutubeId;
     if (!filled(id)) return;
     setHeroPoster(wrap, id);
@@ -1023,6 +1125,7 @@ var SITE_CONTENT = null;
   function renderStoreHeroVideo() {
     var wrap = byId("hero-video-store");
     if (!wrap) return;
+    if (renderNativeHero(wrap, SITE_CONTENT.store, byId("hero-sound-toggle-store"))) return;
     var id = SITE_CONTENT.store.heroYoutubeId;
     if (!filled(id)) return;
     setHeroPoster(wrap, id);
@@ -1253,6 +1356,7 @@ var SITE_CONTENT = null;
     renderHeroVideo();
     renderMusicHeroVideo();
     renderStoreHeroVideo();
+    renderAboutHeroVideo();
   }
 
   function boot() {

@@ -1328,3 +1328,29 @@ body.signup-open .signup-tab { opacity: 0; pointer-events: none; }
   .hl-btn { padding: 9px; }
   .hl-btn img { width: 22px; height: 22px; }
 }
+
+/* Product close-up view */
+.product-media, .product-name { cursor: zoom-in; }
+.qv { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.qv[hidden] { display: none; }
+.qv-shade { position: absolute; inset: 0; background: rgba(10,9,7,0.82); backdrop-filter: blur(4px); }
+.qv-card { position: relative; display: grid; grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); gap: 28px; width: min(1080px, 100%);
+  max-height: calc(100svh - 40px); overflow: auto; background: var(--bg, #12100d); border: 1px solid var(--line, #333); border-radius: 18px; padding: 24px; }
+.qv-close { position: absolute; top: 10px; right: 14px; z-index: 2; background: none; border: 0; color: var(--text); font-size: 2rem; line-height: 1; cursor: pointer; }
+.qv-zoom { position: relative; aspect-ratio: 1 / 1; border-radius: 12px; background-color: #f3ece0; background-repeat: no-repeat; background-size: 230%;
+  overflow: hidden; cursor: zoom-in; display: flex; align-items: center; justify-content: center; }
+.qv-zoom img { max-width: 92%; max-height: 92%; object-fit: contain; transition: opacity .15s; }
+.qv-zoom.is-zoomed img { opacity: 0; }
+.qv-zoom.is-zoomed { cursor: zoom-out; }
+.qv-info { display: flex; flex-direction: column; gap: 8px; padding-top: 18px; }
+.qv-name { font-size: clamp(1.4rem, 3vw, 2rem); line-height: 1.1; }
+.qv-price { font-size: 1.25rem; font-weight: 700; }
+.qv-mat, .qv-note { color: var(--muted, #bbb); font-size: 0.95rem; }
+.qv-buy { margin-top: 10px; }
+.qv-tip { margin-top: auto; font-size: 0.8rem; color: var(--muted, #999); }
+body.qv-open { overflow: hidden; }
+@media (max-width: 760px) {
+  .qv { padding: 0; align-items: flex-end; }
+  .qv-card { grid-template-columns: 1fr; gap: 14px; border-radius: 18px 18px 0 0; padding: 18px; max-height: 94svh; }
+  .qv-info { padding-top: 0; }
+}

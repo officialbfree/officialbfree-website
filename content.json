@@ -405,7 +405,10 @@
         "image": "https://i.scdn.co/image/ab67616d0000b2739c03ff5d8217438627d476cd",
         "url": "https://open.spotify.com/album/5xnewZjZnvxEj912HxshWx"
       }
-    ]
+    ],
+    "heroVideoFile": "assets/video/goodbye-freestyle-hero-1080.mp4",
+    "heroVideoFileMobile": "assets/video/goodbye-freestyle-hero-720.mp4",
+    "heroVideoPoster": "assets/video/goodbye-freestyle-hero-poster.jpg"
   },
   "signup": {
     "discountPercent": 10,
@@ -521,7 +524,10 @@
         "shippingEachExtra": "0.00",
         "note": "Pre-order · ships in about 2 weeks"
       }
-    ]
+    ],
+    "heroVideoFile": "assets/video/just-broke-up-hero-1080.mp4",
+    "heroVideoFileMobile": "assets/video/just-broke-up-hero-720.mp4",
+    "heroVideoPoster": "assets/video/just-broke-up-hero-poster.jpg"
   },
   "about": {
     "bio": "B Free is a Detroit hip-hop and R&B artist who blends high-energy performance with melodic songwriting. Working alongside his brother and producer Prod. By Bert, he has built a catalog with 35M+ streams and views, appeared on Netflix's Rhythm + Flow, holds a writing credit on a record with J. Cole and Anderson .Paak, performed at SXSW and Movement, and partnered with the Detroit Pistons and Puma.",
@@ -541,7 +547,10 @@
       "assets/press/press-5.jpg",
       "assets/press/press-6.jpg",
       "assets/press/press-7.jpg"
-    ]
+    ],
+    "heroVideoFile": "assets/video/self-care-hero-1080.mp4",
+    "heroVideoFileMobile": "assets/video/self-care-hero-720.mp4",
+    "heroVideoPoster": "assets/video/self-care-hero-poster.jpg"
   },
   "footer": {
     "socials": {

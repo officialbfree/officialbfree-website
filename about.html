@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261216b">
+  <link rel="stylesheet" href="style.css?v=20261216c">
 </head>
 <body data-page="about">
 
@@ -42,10 +42,17 @@
 
   <main id="main" class="page">
 
-    <header class="page-head reveal">
-      <p class="eyebrow">Bio &amp; press kit</p>
-      <h1 class="display page-title">About</h1>
-    </header>
+    <!-- Background video (about.heroVideoFile in content.json): a muted Self Care clip. -->
+    <section class="hero hero-music hero-about">
+      <div class="hero-video" id="hero-video-about">
+        <img class="hero-video-poster" alt="" aria-hidden="true">
+      </div>
+      <div class="hero-overlay" aria-hidden="true"></div>
+      <header class="page-head reveal">
+        <p class="eyebrow">Bio &amp; press kit</p>
+        <h1 class="display page-title">About</h1>
+      </header>
+    </section>
 
     <!-- Bio text comes from about.bio in content.json.
          The photo next to it comes from about.bioPhoto. -->
@@ -90,6 +97,6 @@
   <!-- Footer is built automatically from SITE_CONTENT.footer in script.js -->
   <footer class="site-footer" id="site-footer"></footer>
 
-  <script src="script.js?v=20261216b"></script>
+  <script src="script.js?v=20261216c"></script>
 </body>
 </html>
