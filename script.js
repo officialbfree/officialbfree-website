@@ -352,6 +352,7 @@ var SITE_CONTENT = null;
           image: m.coverImage,
           url: currentUrl,
           current: true,
+          label: "Latest release",
           links: m.currentLinks,
           slug: m.currentSlug
         });
@@ -365,7 +366,7 @@ var SITE_CONTENT = null;
           '<div class="discography-art"><img src="' + r.image + '" alt="' + r.title +
           ' cover art" loading="lazy"></div>' +
           '<p class="discography-name">' + r.title + "</p>" +
-          '<p class="discography-meta">' + r.type + " &bull; " + r.year + "</p>" +
+          '<p class="discography-meta">' + (r.label || (r.type + " &bull; " + r.year)) + "</p>" +
         "</a>";
       }
       discoGrid.innerHTML = cards;
@@ -396,7 +397,7 @@ var SITE_CONTENT = null;
       pop.querySelector(".rel-cover").src = r.image;
       pop.querySelector(".rel-cover").alt = r.title + " cover art";
       pop.querySelector(".rel-title").textContent = r.title;
-      pop.querySelector(".rel-meta").textContent = r.type + " \u2022 " + r.year;
+      pop.querySelector(".rel-meta").textContent = r.label || (r.type + " \u2022 " + r.year);
       var rows = "";
       for (var name in r.links) {
         var u = r.links[name];
