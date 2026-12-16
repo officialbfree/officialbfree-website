@@ -1304,3 +1304,27 @@ body.signup-open .signup-tab { opacity: 0; pointer-events: none; }
 .contact-status { margin-top: 14px; font-size: 0.95rem; }
 .contact-status.is-ok { color: #2f8f4e; }
 .contact-status.is-err { color: #c0392b; }
+
+/* PREVIEW: listen bar inside the home hero */
+.hero-listen { position: relative; z-index: 4; margin-top: 1.4rem; display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  padding: 10px 12px; border-radius: 14px; background: rgba(18,16,13,0.55); border: 1px solid rgba(255,255,255,0.14);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); width: fit-content; max-width: 100%;
+  opacity: 0; transform: translateY(26px); animation: rise 0.9s var(--ease) 0.4s forwards; }
+.hl-cover { width: 52px; height: 52px; border-radius: 8px; object-fit: cover; }
+.hl-text { display: flex; flex-direction: column; line-height: 1.15; margin-right: 6px; }
+.hl-kicker { font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+.hl-title { font-weight: 700; font-size: 1.02rem; }
+.hl-btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.hl-btn { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; border-radius: 999px; background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.16); color: var(--text); font-size: 0.85rem; font-weight: 600; text-decoration: none; transition: background .2s, transform .2s; }
+.hl-btn:hover { background: rgba(255,255,255,0.2); transform: translateY(-1px); }
+.hl-btn img { width: 18px; height: 18px; }
+.hl-more { font-size: 0.8rem; color: var(--muted, #bbb); text-decoration: underline; padding: 0 4px; }
+@media (max-width: 760px) {
+  .hero-listen { gap: 10px; padding: 10px; }
+  .hl-cover { width: 44px; height: 44px; }
+  .hl-btns { width: 100%; }
+  .hl-btn span { display: none; }
+  .hl-btn { padding: 9px; }
+  .hl-btn img { width: 22px; height: 22px; }
+}

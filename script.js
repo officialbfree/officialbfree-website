@@ -230,6 +230,7 @@ var SITE_CONTENT = null;
       marquee.innerHTML = group + '<div class="marquee-group" aria-hidden="true">' + phrase + phrase + phrase + "</div>";
     }
     renderListen();
+    renderHeroListen();
   }
 
   var PLATFORM_LABELS = {
@@ -238,6 +239,27 @@ var SITE_CONTENT = null;
     youtube: "YouTube",
     soundcloud: "SoundCloud"
   };
+
+  // Compact "listen" bar inside the home video hero (video stays first).
+  function renderHeroListen() {
+    var L = SITE_CONTENT.home && SITE_CONTENT.home.listen;
+    var hc = document.querySelector(".hero .hero-content");
+    if (!hc || !L || !L.services) return;
+    var keep = ["Spotify", "Apple Music", "YouTube Music", "SoundCloud"], btns = "";
+    for (var i = 0; i < L.services.length; i++) {
+      var s = L.services[i];
+      if (keep.indexOf(s.name) === -1 || !filled(s.url)) continue;
+      btns += '<a class="hl-btn" href="' + s.url + '"' + linkAttrs(s.url) + ' aria-label="Listen on ' + s.name + '">' +
+        '<img src="' + s.icon + '" alt="" aria-hidden="true"><span>' + s.name + "</span></a>";
+    }
+    var bar = document.createElement("div");
+    bar.className = "hero-listen";
+    bar.innerHTML =
+      '<img class="hl-cover" src="' + L.cover + '" alt="">' +
+      '<div class="hl-text"><span class="hl-kicker">Out now</span><span class="hl-title">' + L.title + "</span></div>" +
+      '<div class="hl-btns">' + btns + '<a class="hl-more" href="#listen">All platforms</a></div>';
+    hc.appendChild(bar);
+  }
 
   function renderListen() {
     var box = byId("listen");
