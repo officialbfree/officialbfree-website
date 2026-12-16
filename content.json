@@ -109,7 +109,7 @@
         {
           "name": "Spotify",
           "icon": "assets/icons/spotify.svg",
-          "url": "https://open.spotify.com/album/7C9i3JXMEJTfr22B81nlHb"
+          "url": "https://open.spotify.com/artist/3m1RLmvTgk9XMbzjoulKaB"
         },
         {
           "name": "YouTube Music",
@@ -716,7 +716,13 @@
     "discountPercent": 10,
     "code": "BFREE10",
     "headline": "Get 10% off",
-    "subhead": "Join the list for first access to merch drops, new music and shows, plus 10% off your order."
+    "subhead": "Join the list for first access to merch drops, new music and shows, plus 10% off your order.",
+    "intl": {
+      "headline": "Hear it first",
+      "subhead": "Join the list and get new music, videos and drops from B Free before anyone else.",
+      "button": "Join the list",
+      "tab": "Join the list"
+    }
   },
   "store": {
     "heroYoutubeId": "lWAsoFatIo0",

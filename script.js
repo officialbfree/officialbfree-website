@@ -1210,6 +1210,103 @@ var SITE_CONTENT = null;
     setupHeroSound(iframe, byId("hero-sound-toggle-store"));
   }
 
+
+  /* ---------- visitor country + ad source ----------
+     Country is guessed from the device's time zone (no lookup service).
+     Ad tags (utm_*) are saved on the first page they land on, so a signup
+     on a later page still records which ad brought the person in. */
+  var COUNTRIES = [
+    ["US","United States","1"],["PH","Philippines","63"],["ID","Indonesia","62"],["CA","Canada","1"],["MY","Malaysia","60"],
+    ["GB","United Kingdom","44"],["AU","Australia","61"],["NZ","New Zealand","64"],["SG","Singapore","65"],["TH","Thailand","66"],
+    ["VN","Vietnam","84"],["IN","India","91"],["PK","Pakistan","92"],["BD","Bangladesh","880"],["JP","Japan","81"],
+    ["KR","South Korea","82"],["CN","China","86"],["HK","Hong Kong","852"],["TW","Taiwan","886"],["AE","United Arab Emirates","971"],
+    ["SA","Saudi Arabia","966"],["NG","Nigeria","234"],["GH","Ghana","233"],["KE","Kenya","254"],["ZA","South Africa","27"],
+    ["JM","Jamaica","1"],["TT","Trinidad and Tobago","1"],["MX","Mexico","52"],["BR","Brazil","55"],["CO","Colombia","57"],
+    ["AR","Argentina","54"],["DE","Germany","49"],["FR","France","33"],["NL","Netherlands","31"],["IT","Italy","39"],
+    ["ES","Spain","34"],["SE","Sweden","46"],["IE","Ireland","353"],["PL","Poland","48"],["TR","Turkey","90"]
+  ];
+  var TZ_COUNTRY = {
+    "Asia/Manila":"PH","Asia/Jakarta":"ID","Asia/Makassar":"ID","Asia/Jayapura":"ID","Asia/Pontianak":"ID",
+    "Asia/Kuala_Lumpur":"MY","Asia/Kuching":"MY","Asia/Singapore":"SG","Asia/Bangkok":"TH","Asia/Ho_Chi_Minh":"VN","Asia/Saigon":"VN",
+    "Asia/Kolkata":"IN","Asia/Calcutta":"IN","Asia/Karachi":"PK","Asia/Dhaka":"BD","Asia/Tokyo":"JP","Asia/Seoul":"KR",
+    "Asia/Shanghai":"CN","Asia/Hong_Kong":"HK","Asia/Taipei":"TW","Asia/Dubai":"AE","Asia/Riyadh":"SA",
+    "Africa/Lagos":"NG","Africa/Accra":"GH","Africa/Nairobi":"KE","Africa/Johannesburg":"ZA",
+    "America/Jamaica":"JM","America/Port_of_Spain":"TT","America/Mexico_City":"MX","America/Sao_Paulo":"BR",
+    "America/Bogota":"CO","America/Argentina/Buenos_Aires":"AR","Europe/London":"GB","Europe/Berlin":"DE","Europe/Paris":"FR",
+    "Europe/Amsterdam":"NL","Europe/Rome":"IT","Europe/Madrid":"ES","Europe/Stockholm":"SE","Europe/Dublin":"IE",
+    "Europe/Warsaw":"PL","Europe/Istanbul":"TR","Pacific/Auckland":"NZ"
+  };
+  var CA_TZ = /^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Moncton|Glace_Bay|Goose_Bay|Whitehorse|Dawson_Creek|Iqaluit|Yellowknife|Montreal|Nipigon|Thunder_Bay|Rankin_Inlet|Cambridge_Bay|Swift_Current|Creston|Fort_Nelson|Atikokan|Blanc-Sablon)$/;
+  function visitorTZ() { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { return ""; } }
+  function guessCountry() {
+    var tz = visitorTZ();
+    if (TZ_COUNTRY[tz]) return TZ_COUNTRY[tz];
+    if (/^Australia\//.test(tz)) return "AU";
+    if (CA_TZ.test(tz)) return "CA";
+    if (/^(America|US)\//.test(tz) || tz === "Pacific/Honolulu") return "US";
+    return tz ? "" : "US";
+  }
+  function isUSVisitor() { return guessCountry() === "US"; }
+  function countryRow(code) { for (var i = 0; i < COUNTRIES.length; i++) if (COUNTRIES[i][0] === code) return COUNTRIES[i]; return null; }
+
+  var ATTRIB_KEY = "bfree-attrib";
+  function captureAttribution() {
+    try {
+      var q = new URLSearchParams(location.search), a = {};
+      ["utm_source","utm_medium","utm_campaign","utm_term","utm_content"].forEach(function (k) { if (q.get(k)) a[k] = q.get(k); });
+      if (!a.utm_source && q.get("fbclid")) { a.utm_source = "facebook"; a.utm_medium = "paid_social"; }
+      if (!a.utm_source && q.get("gclid")) { a.utm_source = "google"; a.utm_medium = "paid"; }
+      if (a.utm_source) {
+        a.landing = location.pathname + location.search.replace(/([?&])(fbclid|gclid)=[^&]*/g, "$1").replace(/[?&]+$/, "");
+        a.when = new Date().toISOString().slice(0, 10);
+        localStorage.setItem(ATTRIB_KEY, JSON.stringify(a));
+      } else if (!localStorage.getItem(ATTRIB_KEY)) {
+        var ref = document.referrer && !/officialbfree\.com/.test(document.referrer) ? document.referrer : "";
+        localStorage.setItem(ATTRIB_KEY, JSON.stringify({ utm_source: ref ? new URL(ref).hostname.replace(/^www\./, "") : "direct", landing: location.pathname, when: new Date().toISOString().slice(0, 10) }));
+      }
+    } catch (e) {}
+  }
+  function attribution() { try { return JSON.parse(localStorage.getItem(ATTRIB_KEY) || "{}"); } catch (e) { return {}; } }
+  // Adds country + ad-source columns to any form before it's sent to the Sheet.
+  function addTrackingFields(form) {
+    var a = attribution(), sel = form.querySelector(".signup-cc");
+    var c = sel ? countryRow(sel.value) : countryRow(guessCountry());
+    var vals = {
+      "Country": c ? c[1] : "", "Time zone": visitorTZ(),
+      "Source": a.utm_source || "", "Medium": a.utm_medium || "", "Campaign": a.utm_campaign || "",
+      "Ad set": a.utm_term || "", "Placement": a.utm_content || "", "Landing page": a.landing || "", "First visit": a.when || ""
+    };
+    for (var k in vals) {
+      var inp = form.querySelector('input[type=hidden][name="' + k + '"]');
+      if (!inp) { inp = document.createElement("input"); inp.type = "hidden"; inp.name = k; form.appendChild(inp); }
+      inp.value = vals[k];
+    }
+  }
+  // Builds the full international number: "+63 9171234567".
+  function fullPhone(form) {
+    var sel = form.querySelector(".signup-cc"), tel = form.querySelector(".signup-tel"), out = form.querySelector('input[name="Phone"]');
+    if (!sel || !tel || !out) return true;
+    var c = countryRow(sel.value), digits = tel.value.replace(/\D/g, "");
+    if (c && c[2] !== "1") digits = digits.replace(/^0+/, "");            // drop the local leading 0 (0917… -> 917…)
+    if (c && c[2] === "1" && digits.length === 11 && digits[0] === "1") digits = digits.slice(1);
+    if (digits.length < 6 || digits.length > 14) { tel.setCustomValidity("Please enter a valid phone number."); tel.reportValidity(); return false; }
+    tel.setCustomValidity("");
+    out.value = "+" + (c ? c[2] : "1") + " " + digits;
+    return true;
+  }
+  function phoneFieldsHTML() {
+    var def = guessCountry() || "US", opts = "";
+    for (var i = 0; i < COUNTRIES.length; i++) {
+      var r = COUNTRIES[i];
+      opts += '<option value="' + r[0] + '"' + (r[0] === def ? " selected" : "") + ">" + r[1] + " (+" + r[2] + ")</option>";
+    }
+    return '<div class="signup-phone">' +
+        '<select class="signup-cc" aria-label="Country code">' + opts + "</select>" +
+        '<input type="tel" class="signup-tel" placeholder="Phone number" autocomplete="tel-national" required aria-label="Phone number">' +
+        '<input type="hidden" name="Phone">' +
+      "</div>";
+  }
+
   /* ---------- email + SMS signup ----------
      Posts to the Google Sheet (sendForm), then shows the discount code and
      saves it so the cart applies it automatically on this device. */
@@ -1224,8 +1321,9 @@ var SITE_CONTENT = null;
     var cfg = signupCfg();
     if (!filled(cfg.code)) return;
     var page = document.body.getAttribute("data-page") || "";
+    var intl = !isUSVisitor() && cfg.intl ? cfg.intl : null;
     var wrap = document.createElement("div");
-    wrap.className = "signup-modal";
+    wrap.className = "signup-modal" + (intl ? " is-intl" : "");
     wrap.setAttribute("role", "dialog");
     wrap.setAttribute("aria-modal", "true");
     wrap.setAttribute("aria-label", "Join the list");
@@ -1235,8 +1333,8 @@ var SITE_CONTENT = null;
         '<button type="button" class="signup-x" data-close aria-label="Close">&times;</button>' +
         '<div class="signup-copy">' +
           '<p class="eyebrow">Join the list</p>' +
-          '<h2 class="display signup-title" data-signup="headline">Get 10% off</h2>' +
-          '<p class="signup-sub" data-signup="subhead"></p>' +
+          '<h2 class="display signup-title"' + (intl ? "" : ' data-signup="headline"') + ">" + (intl ? intl.headline : "Get 10% off") + "</h2>" +
+          '<p class="signup-sub"' + (intl ? "" : ' data-signup="subhead"') + ">" + (intl ? intl.subhead : "") + "</p>" +
         "</div>" +
         '<form name="signup" method="POST" class="signup-form">' +
           '<input type="hidden" name="form-name" value="signup">' +
@@ -1244,28 +1342,35 @@ var SITE_CONTENT = null;
           '<p hidden><label>Don\'t fill this out if you\'re human: <input name="bot-field"></label></p>' +
           '<div class="signup-fields">' +
             '<input type="email" name="Email" placeholder="Email" autocomplete="email" required aria-label="Email">' +
-            '<input type="tel" name="Phone" placeholder="Phone number" autocomplete="tel" required aria-label="Phone number">' +
+            phoneFieldsHTML() +
           "</div>" +
           '<label class="signup-consent"><input type="checkbox" name="Text and email consent" value="yes" required>' +
             "<span>Yes, send me texts and emails from B Free. Recurring automated marketing messages to the number provided. " +
             "Consent is not a condition of purchase. Msg &amp; data rates may apply. Reply STOP to opt out.</span></label>" +
-          '<button type="submit" class="btn btn-primary signup-btn">Unlock my discount</button>' +
+          '<button type="submit" class="btn btn-primary signup-btn">' + (intl ? intl.button : "Unlock my discount") + "</button>" +
           '<p class="signup-error" hidden>Something went wrong. Please try again.</p>' +
           '<button type="button" class="signup-nothanks" data-close>No thanks</button>' +
         "</form>" +
-        '<div class="signup-done" hidden>' +
-          '<p class="eyebrow">You\'re in</p>' +
-          '<p class="signup-done-line">Your code: <b class="signup-code"></b></p>' +
-          '<p class="signup-sub">It\'s already applied to your cart on this device. Use the code at checkout anywhere else.</p>' +
-          '<a class="btn btn-primary" href="store.html">Shop now</a>' +
-        "</div>" +
+        (intl
+          ? '<div class="signup-done" hidden>' +
+              '<p class="eyebrow">You\'re in</p>' +
+              '<p class="signup-done-line">Welcome to the list.</p>' +
+              '<p class="signup-sub">You\'ll hear about new music from B Free first. Your 10% merch code is <b class="signup-code"></b> too.</p>' +
+              '<a class="btn btn-primary" href="music.html#comfy-cozy">Listen to Comfy Cozy</a>' +
+            "</div>"
+          : '<div class="signup-done" hidden>' +
+              '<p class="eyebrow">You\'re in</p>' +
+              '<p class="signup-done-line">Your code: <b class="signup-code"></b></p>' +
+              '<p class="signup-sub">It\'s already applied to your cart on this device. Use the code at checkout anywhere else.</p>' +
+              '<a class="btn btn-primary" href="store.html">Shop now</a>' +
+            "</div>") +
       "</div>";
     document.body.appendChild(wrap);
 
     var tab = document.createElement("button");
     tab.type = "button";
     tab.className = "signup-tab";
-    tab.textContent = (parseFloat(cfg.discountPercent) || 0) + "% off";
+    tab.textContent = intl ? intl.tab : (parseFloat(cfg.discountPercent) || 0) + "% off";
     document.body.appendChild(tab);
 
     function open() {
@@ -1339,6 +1444,7 @@ var SITE_CONTENT = null;
     form.appendChild(note);
     form.addEventListener("submit", function (e) {
       e.preventDefault();
+      addTrackingFields(form);
       var btn = form.querySelector(".contact-submit");
       btn.disabled = true;
       note.hidden = true;
@@ -1374,15 +1480,20 @@ var SITE_CONTENT = null;
         var codeEl = box.querySelector(".signup-code");
         if (codeEl && cfg.code) codeEl.textContent = cfg.code;
         if (validCode(savedCode())) { form.hidden = true; done.hidden = false; }
+        var telIn = form.querySelector(".signup-tel");
+        if (telIn) telIn.addEventListener("input", function () { telIn.setCustomValidity(""); });
         form.addEventListener("submit", function (e) {
           e.preventDefault();
           err.hidden = true;
+          if (!fullPhone(form)) return;
+          addTrackingFields(form);
           var btn = form.querySelector(".signup-btn");
           btn.disabled = true;
           sendForm(form)
             .then(function () {
               saveCode(String(cfg.code || "").toUpperCase());
               track("Lead", { content_name: "Email + SMS signup", value: 0, currency: "USD" });
+              try { if (window.gtag) window.gtag("event", "signup_country", { country: (countryRow(form.querySelector(".signup-cc") ? form.querySelector(".signup-cc").value : "") || [,""])[1] }); } catch (x) {}
               var all = document.querySelectorAll(".signup");
               for (var a = 0; a < all.length; a++) {
                 all[a].querySelector(".signup-form").hidden = true;
@@ -1400,6 +1511,7 @@ var SITE_CONTENT = null;
   }
 
   function init() {
+    captureAttribution();
     renderNav();
     renderFooter();
 

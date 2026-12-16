@@ -1384,3 +1384,12 @@ body.qv-open { overflow: hidden; }
 /* Store: products sit flush on the page (no tinted box behind them) */
 .product-media img, .qv-zoom img, .cart-item img, .hl-btn img, .rel-service img, .listen-icon { background: transparent; }
 .bio-photo > a { display: block; width: 100%; height: 100%; cursor: pointer; }
+
+/* signup phone with country code */
+.signup-phone { display: grid; grid-template-columns: minmax(0, 9.5rem) 1fr; gap: 0.5rem; }
+.signup-phone select {
+  min-width: 0; background: var(--bg-elev); border: 1px solid var(--line); color: var(--text);
+  font-family: var(--font); font-size: 0.85rem; padding: 0.95rem 0.6rem; border-radius: 0; cursor: pointer;
+}
+.signup-phone select:focus { outline: none; border-color: var(--accent); }
+.signup-phone input { min-width: 0; }
