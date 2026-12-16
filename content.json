@@ -550,7 +550,8 @@
     ],
     "heroVideoFile": "assets/video/self-care-hero-1080.mp4",
     "heroVideoFileMobile": "assets/video/self-care-hero-720.mp4",
-    "heroVideoPoster": "assets/video/self-care-hero-poster.jpg"
+    "heroVideoPoster": "assets/video/self-care-hero-poster.jpg",
+    "heroYoutubeId": "TzUU74owZ0s"
   },
   "footer": {
     "socials": {

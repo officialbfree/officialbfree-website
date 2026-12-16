@@ -723,10 +723,10 @@ var SITE_CONTENT = null;
       '<div class="qv-shade"></div>' +
       '<div class="qv-card">' +
         '<button type="button" class="qv-close" aria-label="Close">&times;</button>' +
-        '<div class="qv-zoom" tabindex="0" aria-label="Product photo. Move over it to zoom."><img alt=""></div>' +
+        '<div class="qv-zoom" tabindex="0" aria-label="Product photo. Click to zoom."><img alt=""></div>' +
         '<div class="qv-info"><p class="qv-cat eyebrow"></p><h2 class="qv-name"></h2><p class="qv-price"></p>' +
           '<p class="qv-mat"></p><p class="qv-note"></p><div class="qv-buy"></div>' +
-          '<p class="qv-tip">Tip: hover or tap the photo to zoom in.</p></div>' +
+          '<p class="qv-tip">Click the photo to zoom in. Click again to zoom out.</p></div>' +
       "</div>";
     document.body.appendChild(qv);
     var zoom = qv.querySelector(".qv-zoom"), img = zoom.querySelector("img");
@@ -776,9 +776,9 @@ var SITE_CONTENT = null;
       var r = zoom.getBoundingClientRect();
       zoom.style.backgroundPosition = (Math.max(0, Math.min(1, (x - r.left) / r.width)) * 100) + "% " + (Math.max(0, Math.min(1, (y - r.top) / r.height)) * 100) + "%";
     }
-    zoom.addEventListener("mousemove", function (e) { zoom.classList.add("is-zoomed"); setPos(e.clientX, e.clientY); });
-    zoom.addEventListener("mouseleave", function () { zoom.classList.remove("is-zoomed"); });
-    zoom.addEventListener("click", function (e) { if (e.pointerType === "mouse" || matchMedia("(hover: hover)").matches) return; zoom.classList.toggle("is-zoomed"); setPos(e.clientX, e.clientY); });
+    // Big photo by default; click/tap the photo to zoom in, move to look around, click again to zoom out.
+    zoom.addEventListener("click", function (e) { zoom.classList.toggle("is-zoomed"); setPos(e.clientX, e.clientY); });
+    zoom.addEventListener("mousemove", function (e) { if (zoom.classList.contains("is-zoomed")) setPos(e.clientX, e.clientY); });
     zoom.addEventListener("touchmove", function (e) { if (!zoom.classList.contains("is-zoomed")) return; e.preventDefault(); setPos(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
   }
 
@@ -1089,7 +1089,7 @@ var SITE_CONTENT = null;
   }
 
   function renderAboutHeroVideo() {
-    renderNativeHero(byId("hero-video-about"), SITE_CONTENT.about, null);
+    renderNativeHero(byId("hero-video-about"), SITE_CONTENT.about, byId("hero-sound-toggle-about"));
   }
 
   function renderMusicHeroVideo() {

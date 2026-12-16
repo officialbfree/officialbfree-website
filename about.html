@@ -31,7 +31,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261216c">
+  <link rel="stylesheet" href="style.css?v=20261216e">
 </head>
 <body data-page="about">
 
@@ -42,12 +42,15 @@
 
   <main id="main" class="page">
 
-    <!-- Background video (about.heroVideoFile in content.json): a muted Self Care clip. -->
+    <!-- Background video (about.heroVideoFile in content.json): the black-and-white Self Care video. -->
     <section class="hero hero-music hero-about">
       <div class="hero-video" id="hero-video-about">
         <img class="hero-video-poster" alt="" aria-hidden="true">
       </div>
       <div class="hero-overlay" aria-hidden="true"></div>
+      <button type="button" class="hero-sound-toggle" id="hero-sound-toggle-about" aria-pressed="false" aria-label="Unmute background video">
+        <span class="hero-sound-icon" aria-hidden="true">&#128263;</span>
+      </button>
       <header class="page-head reveal">
         <p class="eyebrow">Bio &amp; press kit</p>
         <h1 class="display page-title">About</h1>
@@ -97,6 +100,6 @@
   <!-- Footer is built automatically from SITE_CONTENT.footer in script.js -->
   <footer class="site-footer" id="site-footer"></footer>
 
-  <script src="script.js?v=20261216c"></script>
+  <script src="script.js?v=20261216e"></script>
 </body>
 </html>
