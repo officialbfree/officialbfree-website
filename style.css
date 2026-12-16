@@ -1330,7 +1330,11 @@ body.signup-open .signup-tab { opacity: 0; pointer-events: none; }
 }
 
 /* Product close-up view */
-.product-media, .product-name { cursor: zoom-in; }
+.product-media, .product-name { cursor: pointer; }
+.product-media img { transition: transform .35s var(--ease), filter .35s; }
+.product-media:hover img, .product-media:focus-visible img { transform: scale(1.03); filter: brightness(1.08); }
+.product-name { transition: color .2s; }
+.product-name:hover, .product-name:focus-visible, .product:has(.product-media:hover) .product-name { color: var(--accent); }
 .qv { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; }
 .qv[hidden] { display: none; }
 .qv-shade { position: absolute; inset: 0; background: rgba(10,9,7,0.82); backdrop-filter: blur(4px); }
