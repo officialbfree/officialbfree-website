@@ -26,7 +26,7 @@
   ],
   "home": {
     "heroYoutubeId": "3v9jFnB9-m4",
-    "heroVideoFile": "assets/video/comfy-cozy-hero.mp4",
+    "heroVideoFile": "assets/video/comfy-cozy-hero-1080.mp4",
     "heroVideoPoster": "assets/video/comfy-cozy-poster.jpg",
     "heroPoster": "assets/hero-poster.jpg",
     "headline": "B Free",
@@ -94,7 +94,37 @@
     "ctaSecondary": {
       "label": "Shop",
       "href": "store.html"
-    }
+    },
+    "heroListen": {
+      "title": "Comfy Cozy",
+      "kicker": "Out now",
+      "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/51/38/1e/51381e21-0271-5b75-2bfd-0ac6caf4b456/459447.jpg/600x600bf-60.jpg",
+      "allPlatformsUrl": "https://lnkfi.re/comfy-cozy",
+      "services": [
+        {
+          "name": "Apple Music",
+          "icon": "assets/icons/apple-music.svg",
+          "url": "https://music.apple.com/us/album/comfy-cozy-single/6788748883"
+        },
+        {
+          "name": "Spotify",
+          "icon": "assets/icons/spotify.svg",
+          "url": "https://open.spotify.com/album/7C9i3JXMEJTfr22B81nlHb"
+        },
+        {
+          "name": "YouTube Music",
+          "icon": "assets/icons/youtube-music.svg",
+          "url": "https://music.youtube.com/playlist?list=OLAK5uy_nDq2nCCJr8d8ypehEi2Y0x59OVo4CYZXQ"
+        },
+        {
+          "name": "SoundCloud",
+          "icon": "assets/icons/soundcloud.svg",
+          "url": "https://soundcloud.com/officialbfree/comfy-cozy"
+        }
+      ]
+    },
+    "marqueeText": "Comfy Cozy",
+    "heroVideoFileMobile": "assets/video/comfy-cozy-hero-720.mp4"
   },
   "music": {
     "heroYoutubeId": "Uj-Zg09h8fU",

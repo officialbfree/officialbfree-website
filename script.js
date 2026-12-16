@@ -221,8 +221,9 @@ var SITE_CONTENT = null;
     }
 
     var marquee = byId("marquee-track");
-    if (marquee && filled(SITE_CONTENT.music.currentSingle)) {
-      var phrase = '<span class="marquee-item">' + SITE_CONTENT.music.currentSingle +
+    var mText = (SITE_CONTENT.home && SITE_CONTENT.home.marqueeText) || SITE_CONTENT.music.currentSingle;
+    if (marquee && filled(mText)) {
+      var phrase = '<span class="marquee-item">' + mText +
                    '</span><span class="marquee-dot" aria-hidden="true">&bull;</span>' +
                    '<span class="marquee-item">Out now</span>' +
                    '<span class="marquee-dot" aria-hidden="true">&bull;</span>';
@@ -242,7 +243,7 @@ var SITE_CONTENT = null;
 
   // Compact "listen" bar inside the home video hero (video stays first).
   function renderHeroListen() {
-    var L = SITE_CONTENT.home && SITE_CONTENT.home.listen;
+    var L = SITE_CONTENT.home && (SITE_CONTENT.home.heroListen || SITE_CONTENT.home.listen);
     var hc = document.querySelector(".hero .hero-content");
     if (!hc || !L || !L.services) return;
     var keep = ["Spotify", "Apple Music", "YouTube Music", "SoundCloud"], btns = "";
@@ -256,8 +257,8 @@ var SITE_CONTENT = null;
     bar.className = "hero-listen";
     bar.innerHTML =
       '<img class="hl-cover" src="' + L.cover + '" alt="">' +
-      '<div class="hl-text"><span class="hl-kicker">Out now</span><span class="hl-title">' + L.title + "</span></div>" +
-      '<div class="hl-btns">' + btns + '<a class="hl-more" href="#listen">All platforms</a></div>';
+      '<div class="hl-text"><span class="hl-kicker">' + (L.kicker || "Out now") + '</span><span class="hl-title">' + L.title + "</span></div>" +
+      '<div class="hl-btns">' + btns + (filled(L.allPlatformsUrl) ? '<a class="hl-more" href="' + L.allPlatformsUrl + '"' + linkAttrs(L.allPlatformsUrl) + '>All platforms</a>' : "") + "</div>";
     hc.appendChild(bar);
   }
 
@@ -929,6 +930,10 @@ var SITE_CONTENT = null;
     if (!wrap) return;
     var id = SITE_CONTENT.home.heroYoutubeId;
     var file = SITE_CONTENT.home.heroVideoFile;
+    // Phones get the lighter 720p version; computers get full 1080p HD.
+    if (filled(SITE_CONTENT.home.heroVideoFileMobile) && window.matchMedia && window.matchMedia("(max-width: 760px)").matches) {
+      file = SITE_CONTENT.home.heroVideoFileMobile;
+    }
 
     // Native video file (loads fast, no YouTube branding). Clicking the
     // video opens it on YouTube, where the play counts as a real view.
