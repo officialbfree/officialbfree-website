@@ -1393,3 +1393,11 @@ body.qv-open { overflow: hidden; }
 }
 .signup-phone select:focus { outline: none; border-color: var(--accent); }
 .signup-phone input { min-width: 0; }
+
+/* store cards: equal-height columns, sizes + Add to Cart pinned to the bottom so every row lines up */
+.store-grid { align-items: stretch; }
+.store-grid .product { display: flex; flex-direction: column; height: 100%; }
+.store-grid .product-media { flex: 0 0 auto; }
+.store-grid .product-buybox,
+.store-grid .product > .product-buy { margin-top: auto; padding-top: 0.9rem; }
+.store-grid .product-buybox { justify-content: flex-end; }
