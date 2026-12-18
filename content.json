@@ -788,7 +788,7 @@
         "category": "Apparel",
         "material": "100% Cotton",
         "note": "Pre-order · ships in about 2 weeks",
-        "image": "assets/3-day-ds3-white.webp",
+        "image": "assets/3-day-ds5-white.webp",
         "sizes": [
           "S",
           "M",
@@ -805,7 +805,7 @@
         "category": "Apparel",
         "material": "100% Cotton",
         "note": "Pre-order · ships in about 2 weeks",
-        "image": "assets/3-day-ds3-black.webp",
+        "image": "assets/3-day-ds5-black.webp",
         "sizes": [
           "S",
           "M",
@@ -824,7 +824,7 @@
         "category": "Apparel",
         "material": "100% Cotton",
         "note": "Pre-order · ships in about 2 weeks",
-        "image": "assets/3-day-ds3-charcoal.webp",
+        "image": "assets/3-day-ds5-charcoal.webp",
         "sizes": [
           "S",
           "M",
@@ -841,10 +841,10 @@
         "category": "Apparel",
         "material": "100% Cotton · Front & back print",
         "note": "Pre-order · ships in about 2 weeks",
-        "image": "assets/cerberus-ds3-white.webp",
+        "image": "assets/cerberus-ds5-white.webp",
         "images": [
-          "assets/cerberus-ds3-white.webp",
-          "assets/cerberus-ds4-white-back.webp"
+          "assets/cerberus-ds5-white.webp",
+          "assets/cerberus-ds5-white-back.webp"
         ],
         "sizes": [
           "S",
@@ -862,10 +862,10 @@
         "category": "Apparel",
         "material": "100% Cotton · Front & back print",
         "note": "Pre-order · ships in about 2 weeks",
-        "image": "assets/cerberus-ds3-black.webp",
+        "image": "assets/cerberus-ds5-black.webp",
         "images": [
-          "assets/cerberus-ds3-black.webp",
-          "assets/cerberus-ds4-black-back.webp"
+          "assets/cerberus-ds5-black.webp",
+          "assets/cerberus-ds5-black-back.webp"
         ],
         "sizes": [
           "S",
@@ -883,10 +883,10 @@
         "category": "Apparel",
         "material": "100% Cotton · Front & back print",
         "note": "Pre-order · ships in about 2 weeks",
-        "image": "assets/cerberus-ds3-charcoal.webp",
+        "image": "assets/cerberus-ds5-charcoal.webp",
         "images": [
-          "assets/cerberus-ds3-charcoal.webp",
-          "assets/cerberus-ds4-charcoal-back.webp"
+          "assets/cerberus-ds5-charcoal.webp",
+          "assets/cerberus-ds5-charcoal-back.webp"
         ],
         "sizes": [
           "S",
