@@ -554,7 +554,7 @@ var SITE_CONTENT = null;
     f.parentNode.removeChild(f);
   }
 
-  var SWATCH_HEX = { white: "#f4f4f1", black: "#111111", charcoal: "#4b4a44", cream: "#efe6d2", gray: "#8a8a86", red: "#9e1a10" };
+  var SWATCH_HEX = { white: "#f4f4f1", black: "#111111", shadow: "#4b4a44", charcoal: "#4b4a44", cream: "#efe6d2", gray: "#8a8a86", red: "#9e1a10" };
   function swatchHTML(members, active) {
     var products = SITE_CONTENT.store.products, h = "";
     for (var m = 0; m < members.length; m++) {
@@ -848,9 +848,8 @@ var SITE_CONTENT = null;
       showPic(pics[0], p.name);
       var th = qv.querySelector(".qv-thumbs"), tl = "";
       for (var q = 0; pics.length > 1 && q < pics.length; q++)
-        tl += '<button type="button" class="qv-thumb' + (q ? "" : " is-on") + '" data-src="' + pics[q] + '" aria-label="' +
-              (q === 1 ? "Back" : q ? "Photo " + (q + 1) : "Front") + '"><img src="' + pics[q] + '" alt=""><span>' +
-              (q === 1 ? "Back" : q ? "Photo " + (q + 1) : "Front") + "</span></button>";
+        tl += '<button type="button" class="qv-thumb' + (q ? "" : " is-on") + '" data-src="' + pics[q] + '" aria-pressed="' + (q === 0) + '">' +
+              (q === 1 ? "Back" : q ? "Photo " + (q + 1) : "Front") + "</button>";
       th.innerHTML = tl; th.hidden = pics.length < 2;
       var members = [];
       for (var g = 0; filled(p.group) && g < products.length; g++) if (products[g].group === p.group) members.push(g);
@@ -884,15 +883,18 @@ var SITE_CONTENT = null;
       var t = e.target.closest(".product-media, .product-name"); if (!t) return;
       e.preventDefault(); open(+t.closest(".product").getAttribute("data-i"));
     });
+    // Only the chosen view is ever on screen: the zoom layer is cleared and only filled while zoomed in.
+    var curSrc = "";
     function showPic(src, alt) {
-      img.src = src; img.alt = alt || "";
-      zoom.style.backgroundImage = "url('" + src + "')";
+      curSrc = src;
       zoom.classList.remove("is-zoomed");
+      zoom.style.backgroundImage = "none";
+      img.src = src; img.alt = alt || "";
     }
     qv.querySelector(".qv-thumbs").addEventListener("click", function (e) {
       var b = e.target.closest(".qv-thumb"); if (!b) return;
       showPic(b.getAttribute("data-src"), img.alt);
-      var all = qv.querySelectorAll(".qv-thumb"); for (var k = 0; k < all.length; k++) all[k].classList.toggle("is-on", all[k] === b);
+      var all = qv.querySelectorAll(".qv-thumb"); for (var k = 0; k < all.length; k++) { all[k].classList.toggle("is-on", all[k] === b); all[k].setAttribute("aria-pressed", all[k] === b); }
     });
     qv.querySelector(".qv-swatches").addEventListener("click", function (e) {
       var sw = e.target.closest(".swatch"); if (!sw) return;
@@ -909,7 +911,11 @@ var SITE_CONTENT = null;
       zoom.style.backgroundPosition = (Math.max(0, Math.min(1, (x - r.left) / r.width)) * 100) + "% " + (Math.max(0, Math.min(1, (y - r.top) / r.height)) * 100) + "%";
     }
     // Big photo by default; click/tap the photo to zoom in, move to look around, click again to zoom out.
-    zoom.addEventListener("click", function (e) { zoom.classList.toggle("is-zoomed"); setPos(e.clientX, e.clientY); });
+    zoom.addEventListener("click", function (e) {
+      var on = zoom.classList.toggle("is-zoomed");
+      zoom.style.backgroundImage = on ? "url('" + curSrc + "')" : "none";
+      setPos(e.clientX, e.clientY);
+    });
     zoom.addEventListener("mousemove", function (e) { if (zoom.classList.contains("is-zoomed")) setPos(e.clientX, e.clientY); });
     zoom.addEventListener("touchmove", function (e) { if (!zoom.classList.contains("is-zoomed")) return; e.preventDefault(); setPos(e.touches[0].clientX, e.touches[0].clientY); }, { passive: false });
   }

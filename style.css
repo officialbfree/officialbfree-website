@@ -1413,10 +1413,9 @@ body.qv-open { overflow: hidden; }
 .product-buybox[hidden], .product-note[hidden] { display: none !important; }
 .qv-swatches .swatches { margin: 4px 0 2px; }
 .qv-media { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.qv-thumbs { display: flex; gap: 10px; }
+.qv-thumbs { display: flex; gap: 10px; justify-content: center; }
 .qv-thumbs[hidden] { display: none; }
-.qv-thumb { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 84px; padding: 6px; cursor: pointer;
-  background: transparent; border: 1px solid var(--line); border-radius: 10px; color: var(--muted, #bbb); font-size: 0.72rem;
-  letter-spacing: 0.05em; text-transform: uppercase; }
-.qv-thumb img { width: 100%; aspect-ratio: 1 / 1; object-fit: contain; }
-.qv-thumb.is-on { border-color: var(--accent); color: var(--text); }
+.qv-thumb { padding: 8px 18px; cursor: pointer; background: transparent; border: 1px solid var(--line); border-radius: 999px;
+  color: var(--muted, #bbb); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.qv-thumb:hover { color: var(--text); }
+.qv-thumb.is-on { border-color: var(--accent); color: var(--text); background: rgba(242,236,225,0.06); }

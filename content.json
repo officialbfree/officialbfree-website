@@ -783,9 +783,9 @@
         "color": "Black"
       },
       {
-        "name": "Play 4 Keeps Tee (Charcoal)",
+        "name": "Play 4 Keeps Tee (Shadow)",
         "group": "Play 4 Keeps Tee",
-        "color": "Charcoal",
+        "color": "Shadow",
         "price": "$30",
         "category": "Apparel",
         "material": "100% Cotton",
@@ -800,9 +800,9 @@
         ]
       },
       {
-        "name": "3 Day Drop Shoulder Tee (Charcoal)",
+        "name": "3 Day Drop Shoulder Tee (Shadow)",
         "group": "3 Day Drop Shoulder Tee",
-        "color": "Charcoal",
+        "color": "Shadow",
         "price": "$40",
         "category": "Apparel",
         "material": "100% Cotton",
@@ -851,9 +851,9 @@
         "color": "White"
       },
       {
-        "name": "Cerberus Drop Shoulder Tee (Charcoal)",
+        "name": "Cerberus Drop Shoulder Tee (Shadow)",
         "group": "Cerberus Drop Shoulder Tee",
-        "color": "Charcoal",
+        "color": "Shadow",
         "price": "$45",
         "category": "Apparel",
         "material": "100% Cotton · Front & back print",
