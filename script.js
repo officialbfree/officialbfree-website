@@ -554,6 +554,34 @@ var SITE_CONTENT = null;
     f.parentNode.removeChild(f);
   }
 
+  var SWATCH_HEX = { white: "#f4f4f1", black: "#111111", charcoal: "#4b4a44", cream: "#efe6d2", gray: "#8a8a86", red: "#9e1a10" };
+  function swatchHTML(members, active) {
+    var products = SITE_CONTENT.store.products, h = "";
+    for (var m = 0; m < members.length; m++) {
+      var q = products[members[m]], c = q.color || ("Color " + (m + 1));
+      h += '<button type="button" class="swatch' + (members[m] === active ? " is-on" : "") + '" data-j="' + members[m] +
+           '" aria-label="' + c + '" aria-pressed="' + (members[m] === active) + '" title="' + c +
+           '" style="--sw:' + (SWATCH_HEX[String(c).toLowerCase()] || "#999") + '"></button>';
+    }
+    var cur = products[active];
+    return '<div class="swatches" role="group" aria-label="Color">' + h +
+           '<span class="swatch-name">' + (cur.color || "") + "</span></div>";
+  }
+  // Switch a grouped card to another color: photo, price, note and size/add-to-cart box.
+  function selectVariant(card, j) {
+    var products = SITE_CONTENT.store.products, p = products[j];
+    if (!card || !p) return;
+    card.setAttribute("data-i", j);
+    var img = card.querySelector(".product-media img"); if (img) { img.src = p.image; img.alt = p.name; }
+    var pr = card.querySelector(".product-price"); if (pr) pr.textContent = p.price;
+    var nt = card.querySelector(".product-note"); if (nt) { nt.textContent = p.note || ""; nt.hidden = !filled(p.note); }
+    var nm = card.querySelector(".swatch-name"); if (nm) nm.textContent = p.color || "";
+    var sw = card.querySelectorAll(".swatch");
+    for (var k = 0; k < sw.length; k++) { var on = +sw[k].getAttribute("data-j") === j; sw[k].classList.toggle("is-on", on); sw[k].setAttribute("aria-pressed", on); }
+    var bx = card.querySelectorAll(".product-buybox");
+    for (var b = 0; b < bx.length; b++) bx[b].hidden = +bx[b].getAttribute("data-index") !== j;
+  }
+
   function renderStore() {
     var grid = byId("product-grid");
     if (!grid) return;
@@ -562,51 +590,70 @@ var SITE_CONTENT = null;
     var paypalOn = filled(pp.business);
     var products = SITE_CONTENT.store.products;
     var cards = "";
+    // Color variants: products that share a "group" show as ONE card with color swatches.
+    // Each color is still its own product, so the cart, stock and PayPal stay per color.
+    var groups = {};
+    for (var g = 0; g < products.length; g++) {
+      if (filled(products[g].group)) (groups[products[g].group] = groups[products[g].group] || []).push(g);
+    }
+    function buyboxHTML(j, hide) {
+      var p = products[j], hasSizes = p.sizes && p.sizes.length;
+      if (!paypalOn) return '<span class="product-buy is-todo">Buy &mdash; add checkout link</span>';
+      var chips = "", anyLeft = !hasSizes;
+      for (var s = 0; hasSizes && s < p.sizes.length; s++) {
+        var out = stockOf(p, p.sizes[s]) <= 0;
+        if (!out) anyLeft = true;
+        chips += '<label class="size-chip' + (out ? " is-sold-out" : "") + '"' +
+                 (out ? ' title="Sold out"' : "") + '><input type="radio" name="size-' + j + '" value="' + p.sizes[s] + '"' +
+                 (out ? " disabled" : "") + ">" +
+                 "<span>" + p.sizes[s] + "</span></label>";
+      }
+      return '<div class="product-buybox" data-index="' + j + '"' + (hide ? " hidden" : "") + ">" +
+               (hasSizes ? '<div class="size-chips" role="radiogroup" aria-label="Size">' + chips + "</div>" : "") +
+               (anyLeft
+                 ? '<button type="button" class="btn btn-primary add-to-cart">Add to cart</button>'
+                 : '<button type="button" class="btn btn-primary add-to-cart" disabled>Sold out</button>') +
+               '<p class="size-hint" hidden>Pick a size first</p>' +
+             "</div>";
+    }
     for (var i = 0; i < products.length; i++) {
       var p = products[i];
-      var hasSizes = p.sizes && p.sizes.length;
+      var members = filled(p.group) ? groups[p.group] : null;
+      if (members && members[0] !== i) continue;          // later colors live inside the first color's card
       var live = filled(p.buyLink);
       var media = '<img src="' + p.image + '" alt="' + (filled(p.name) ? p.name : "Product photo") +
                   '" loading="lazy">';
 
-      var buy = "";
+      var buy = "", swatches = "";
       if (live) {
         buy = '<a class="product-buy" href="' + p.buyLink + '"' + linkAttrs(p.buyLink) + '>Buy <span aria-hidden="true">&#8599;</span></a>';
-      } else if (paypalOn) {
-        var chips = "", anyLeft = !hasSizes;
-        for (var s = 0; hasSizes && s < p.sizes.length; s++) {
-          var out = stockOf(p, p.sizes[s]) <= 0;
-          if (!out) anyLeft = true;
-          chips += '<label class="size-chip' + (out ? " is-sold-out" : "") + '"' +
-                   (out ? ' title="Sold out"' : "") + '><input type="radio" name="size-' + i + '" value="' + p.sizes[s] + '"' +
-                   (out ? " disabled" : "") + ">" +
-                   "<span>" + p.sizes[s] + "</span></label>";
-        }
-        buy = '<div class="product-buybox" data-index="' + i + '">' +
-                (hasSizes ? '<div class="size-chips" role="radiogroup" aria-label="Size">' + chips + "</div>" : "") +
-                (anyLeft
-                  ? '<button type="button" class="btn btn-primary add-to-cart">Add to cart</button>'
-                  : '<button type="button" class="btn btn-primary add-to-cart" disabled>Sold out</button>') +
-                '<p class="size-hint" hidden>Pick a size first</p>' +
-              "</div>";
+      } else if (members) {
+        for (var m = 0; m < members.length; m++) buy += buyboxHTML(members[m], m > 0);
       } else {
-        buy = '<span class="product-buy is-todo">Buy &mdash; add checkout link</span>';
+        buy = buyboxHTML(i, false);
       }
+      if (members && members.length > 1) swatches = swatchHTML(members, i);
 
       cards +=
-        '<article class="product reveal" data-i="' + i + '" data-filter="' + (filled(p.category) ? p.category : "") + '">' +
+        '<article class="product reveal" data-i="' + i + '"' + (members ? ' data-group="' + p.group + '"' : "") +
+          ' data-filter="' + (filled(p.category) ? p.category : "") + '">' +
           (live
             ? '<a class="product-media" href="' + p.buyLink + '"' + linkAttrs(p.buyLink) + ">" + media + "</a>"
             : '<div class="product-media">' + media + "</div>") +
           '<div class="product-row">' +
-            '<h3 class="product-name' + (filled(p.name) ? "" : " is-todo") + '">' + p.name + "</h3>" +
+            '<h3 class="product-name' + (filled(p.name) ? "" : " is-todo") + '">' + (members ? p.group : p.name) + "</h3>" +
             '<p class="product-price' + (filled(p.price) ? "" : " is-todo") + '">' + p.price + "</p>" +
           "</div>" +
-          (filled(p.note) ? '<p class="product-note">' + p.note + "</p>" : "") +
+          swatches +
+          '<p class="product-note"' + (filled(p.note) ? "" : " hidden") + ">" + (p.note || "") + "</p>" +
           buy +
         "</article>";
     }
     grid.innerHTML = cards;
+    grid.addEventListener("click", function (e) {
+      var sw = e.target.closest(".swatch"); if (!sw) return;
+      selectVariant(sw.closest(".product"), +sw.getAttribute("data-j"));
+    });
     initCatalogFilter("store-filters", "product-grid", ".product");
     if (!paypalOn) return;
 
@@ -782,28 +829,38 @@ var SITE_CONTENT = null;
       '<div class="qv-shade"></div>' +
       '<div class="qv-card">' +
         '<button type="button" class="qv-close" aria-label="Close">&times;</button>' +
-        '<div class="qv-zoom" tabindex="0" aria-label="Product photo. Click to zoom."><img alt=""></div>' +
+        '<div class="qv-media"><div class="qv-zoom" tabindex="0" aria-label="Product photo. Click to zoom."><img alt=""></div>' +
+        '<div class="qv-thumbs" hidden></div></div>' +
         '<div class="qv-info"><p class="qv-cat eyebrow"></p><h2 class="qv-name"></h2><p class="qv-price"></p>' +
-          '<p class="qv-mat"></p><p class="qv-note"></p><div class="qv-buy"></div>' +
+          '<p class="qv-mat"></p><p class="qv-note"></p><div class="qv-swatches"></div><div class="qv-buy"></div>' +
           '<p class="qv-tip">Click the photo to zoom in. Click again to zoom out.</p></div>' +
       "</div>";
     document.body.appendChild(qv);
     var zoom = qv.querySelector(".qv-zoom"), img = zoom.querySelector("img");
-    var holder = null, box = null, lastFocus = null;
+    var holder = null, box = null, lastFocus = null, currentI = -1;
 
     function open(i) {
       var p = products[i], card = grid.querySelector('.product[data-i="' + i + '"]');
       if (!p || !card) return;
-      lastFocus = document.activeElement;
-      img.src = p.image; img.alt = p.name;
-      zoom.style.backgroundImage = "url('" + p.image + "')";
-      zoom.classList.remove("is-zoomed");
+      currentI = i;
+      if (qv.hidden) lastFocus = document.activeElement;
+      var pics = (p.images && p.images.length) ? p.images : [p.image];
+      showPic(pics[0], p.name);
+      var th = qv.querySelector(".qv-thumbs"), tl = "";
+      for (var q = 0; pics.length > 1 && q < pics.length; q++)
+        tl += '<button type="button" class="qv-thumb' + (q ? "" : " is-on") + '" data-src="' + pics[q] + '" aria-label="' +
+              (q === 1 ? "Back" : q ? "Photo " + (q + 1) : "Front") + '"><img src="' + pics[q] + '" alt=""><span>' +
+              (q === 1 ? "Back" : q ? "Photo " + (q + 1) : "Front") + "</span></button>";
+      th.innerHTML = tl; th.hidden = pics.length < 2;
+      var members = [];
+      for (var g = 0; filled(p.group) && g < products.length; g++) if (products[g].group === p.group) members.push(g);
+      qv.querySelector(".qv-swatches").innerHTML = members.length > 1 ? swatchHTML(members, i) : "";
       qv.querySelector(".qv-cat").textContent = p.category || "";
       qv.querySelector(".qv-name").textContent = p.name;
       qv.querySelector(".qv-price").textContent = p.price || "";
       var mat = qv.querySelector(".qv-mat"); mat.textContent = p.material || ""; mat.hidden = !filled(p.material);
       var note = qv.querySelector(".qv-note"); note.textContent = p.note || ""; note.hidden = !filled(p.note);
-      box = card.querySelector(".product-buybox");
+      box = card.querySelector(".product-buybox:not([hidden])");
       if (box) { holder = document.createComment("buybox"); box.parentNode.insertBefore(holder, box); qv.querySelector(".qv-buy").appendChild(box); }
       qv.hidden = false; document.body.classList.add("qv-open");
       qv.querySelector(".qv-close").focus();
@@ -826,6 +883,22 @@ var SITE_CONTENT = null;
       if (e.key !== "Enter" && e.key !== " ") return;
       var t = e.target.closest(".product-media, .product-name"); if (!t) return;
       e.preventDefault(); open(+t.closest(".product").getAttribute("data-i"));
+    });
+    function showPic(src, alt) {
+      img.src = src; img.alt = alt || "";
+      zoom.style.backgroundImage = "url('" + src + "')";
+      zoom.classList.remove("is-zoomed");
+    }
+    qv.querySelector(".qv-thumbs").addEventListener("click", function (e) {
+      var b = e.target.closest(".qv-thumb"); if (!b) return;
+      showPic(b.getAttribute("data-src"), img.alt);
+      var all = qv.querySelectorAll(".qv-thumb"); for (var k = 0; k < all.length; k++) all[k].classList.toggle("is-on", all[k] === b);
+    });
+    qv.querySelector(".qv-swatches").addEventListener("click", function (e) {
+      var sw = e.target.closest(".swatch"); if (!sw) return;
+      var j = +sw.getAttribute("data-j");
+      var cur = grid.querySelector('.product[data-i="' + currentI + '"]');
+      close(); selectVariant(cur, j); open(j);
     });
     qv.querySelector(".qv-shade").addEventListener("click", close);
     qv.querySelector(".qv-close").addEventListener("click", close);

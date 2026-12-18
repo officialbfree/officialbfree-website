@@ -1401,3 +1401,22 @@ body.qv-open { overflow: hidden; }
 .store-grid .product-buybox,
 .store-grid .product > .product-buy { margin-top: auto; padding-top: 0.9rem; }
 .store-grid .product-buybox { justify-content: flex-end; }
+
+/* Color swatches (one card per design, pick white / black / charcoal) */
+.swatches { display: flex; align-items: center; gap: 8px; margin-top: 0.55rem; }
+.swatch { width: 22px; height: 22px; border-radius: 50%; padding: 0; cursor: pointer; background: var(--sw, #999);
+  border: 1px solid rgba(242,236,225,0.35); box-shadow: 0 0 0 2px transparent; transition: box-shadow .15s, transform .15s; }
+.swatch:hover { transform: scale(1.08); }
+.swatch.is-on { box-shadow: 0 0 0 2px var(--bg, #12100d), 0 0 0 4px var(--accent); }
+.swatch:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.swatch-name { font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted, #bbb); margin-left: 4px; }
+.product-buybox[hidden], .product-note[hidden] { display: none !important; }
+.qv-swatches .swatches { margin: 4px 0 2px; }
+.qv-media { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.qv-thumbs { display: flex; gap: 10px; }
+.qv-thumbs[hidden] { display: none; }
+.qv-thumb { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 84px; padding: 6px; cursor: pointer;
+  background: transparent; border: 1px solid var(--line); border-radius: 10px; color: var(--muted, #bbb); font-size: 0.72rem;
+  letter-spacing: 0.05em; text-transform: uppercase; }
+.qv-thumb img { width: 100%; aspect-ratio: 1 / 1; object-fit: contain; }
+.qv-thumb.is-on { border-color: var(--accent); color: var(--text); }
