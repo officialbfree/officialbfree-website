@@ -1337,7 +1337,7 @@ body.signup-open .signup-tab { opacity: 0; pointer-events: none; }
 .product-name:hover, .product-name:focus-visible, .product:has(.product-media:hover) .product-name { color: var(--accent); }
 .qv { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; }
 .qv[hidden] { display: none; }
-.qv-shade { position: absolute; inset: 0; background: rgba(10,9,7,0.82); backdrop-filter: blur(4px); }
+.qv-shade { position: absolute; inset: 0; background: rgba(10,9,7,0.985); }
 .qv-card { position: relative; display: grid; grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); gap: 28px; width: min(1080px, 100%);
   max-height: calc(100svh - 40px); overflow: auto; background: var(--bg, #12100d); border: 1px solid var(--line, #333); border-radius: 18px; padding: 24px; }
 .qv-close { position: absolute; top: 10px; right: 14px; z-index: 2; background: none; border: 0; color: var(--text); font-size: 2rem; line-height: 1; cursor: pointer; }
