@@ -844,7 +844,7 @@
         "image": "assets/cerberus-ds3-white.webp",
         "images": [
           "assets/cerberus-ds3-white.webp",
-          "assets/cerberus-ds3-white-back.webp"
+          "assets/cerberus-ds4-white-back.webp"
         ],
         "sizes": [
           "S",
@@ -865,7 +865,7 @@
         "image": "assets/cerberus-ds3-black.webp",
         "images": [
           "assets/cerberus-ds3-black.webp",
-          "assets/cerberus-ds3-black-back.webp"
+          "assets/cerberus-ds4-black-back.webp"
         ],
         "sizes": [
           "S",
@@ -886,7 +886,7 @@
         "image": "assets/cerberus-ds3-charcoal.webp",
         "images": [
           "assets/cerberus-ds3-charcoal.webp",
-          "assets/cerberus-ds3-charcoal-back.webp"
+          "assets/cerberus-ds4-charcoal-back.webp"
         ],
         "sizes": [
           "S",
