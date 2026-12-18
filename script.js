@@ -926,10 +926,13 @@ var SITE_CONTENT = null;
           io.unobserve(entries[i].target);
         }
       }
-    }, { threshold: 0.12, rootMargin: "0px 0px -5% 0px" });
+    }, { threshold: 0.01, rootMargin: "0px 0px 80px 0px" });
 
+    var vh = window.innerHeight || document.documentElement.clientHeight;
     for (var j = 0; j < nodes.length; j++) {
       nodes[j].style.transitionDelay = (j % 4) * 70 + "ms";
+      // anything already on screen (even just peeking in) shows right away, no scroll needed
+      if (nodes[j].getBoundingClientRect().top < vh + 80) { nodes[j].classList.add("in"); continue; }
       io.observe(nodes[j]);
     }
   }
