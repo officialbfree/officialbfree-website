@@ -788,7 +788,7 @@
         "category": "Apparel",
         "material": "100% Cotton",
         "note": "Pre-order · ships in about 2 weeks",
-        "image": "assets/3-day-real3-white.webp",
+        "image": "assets/3-day-real4-white.webp",
         "sizes": [
           "S",
           "M",
@@ -805,7 +805,7 @@
         "category": "Apparel",
         "material": "100% Cotton",
         "note": "Pre-order · ships in about 2 weeks",
-        "image": "assets/3-day-real3-black.webp",
+        "image": "assets/3-day-real4-black.webp",
         "sizes": [
           "S",
           "M",
@@ -824,7 +824,7 @@
         "category": "Apparel",
         "material": "100% Cotton",
         "note": "Pre-order · ships in about 2 weeks",
-        "image": "assets/3-day-real3-charcoal.webp",
+        "image": "assets/3-day-real4-charcoal.webp",
         "sizes": [
           "S",
           "M",
@@ -841,10 +841,10 @@
         "category": "Apparel",
         "material": "100% Cotton · Front & back print",
         "note": "Pre-order · ships in about 2 weeks",
-        "image": "assets/cerberus-real3-white.webp",
+        "image": "assets/cerberus-real4-white.webp",
         "images": [
-          "assets/cerberus-real3-white.webp",
-          "assets/cerberus-real3-white-back.webp"
+          "assets/cerberus-real4-white.webp",
+          "assets/cerberus-real4-white-back.webp"
         ],
         "sizes": [
           "S",
@@ -862,10 +862,10 @@
         "category": "Apparel",
         "material": "100% Cotton · Front & back print",
         "note": "Pre-order · ships in about 2 weeks",
-        "image": "assets/cerberus-real3-black.webp",
+        "image": "assets/cerberus-real4-black.webp",
         "images": [
-          "assets/cerberus-real3-black.webp",
-          "assets/cerberus-real3-black-back.webp"
+          "assets/cerberus-real4-black.webp",
+          "assets/cerberus-real4-black-back.webp"
         ],
         "sizes": [
           "S",
@@ -883,10 +883,10 @@
         "category": "Apparel",
         "material": "100% Cotton · Front & back print",
         "note": "Pre-order · ships in about 2 weeks",
-        "image": "assets/cerberus-real3-charcoal.webp",
+        "image": "assets/cerberus-real4-charcoal.webp",
         "images": [
-          "assets/cerberus-real3-charcoal.webp",
-          "assets/cerberus-real3-charcoal-back.webp"
+          "assets/cerberus-real4-charcoal.webp",
+          "assets/cerberus-real4-charcoal-back.webp"
         ],
         "sizes": [
           "S",
