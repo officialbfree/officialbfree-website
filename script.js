@@ -935,6 +935,19 @@ var SITE_CONTENT = null;
       if (nodes[j].getBoundingClientRect().top < vh + 80) { nodes[j].classList.add("in"); continue; }
       io.observe(nodes[j]);
     }
+    // backup for in-app browsers (Instagram, TikTok, etc.) where the observer can misfire:
+    // on scroll/resize, show anything that's on screen; and never leave products hidden for long.
+    function sweep() {
+      var h = window.innerHeight || document.documentElement.clientHeight;
+      var left = document.querySelectorAll(".reveal:not(.in)");
+      for (var k = 0; k < left.length; k++) {
+        if (left[k].getBoundingClientRect().top < h + 80) left[k].classList.add("in");
+      }
+    }
+    window.addEventListener("scroll", sweep, { passive: true });
+    window.addEventListener("resize", sweep);
+    window.addEventListener("load", sweep);
+    setTimeout(sweep, 1200);
   }
 
   /* ---------- hero sound ----------
