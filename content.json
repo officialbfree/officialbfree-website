@@ -800,46 +800,12 @@
         ]
       },
       {
-        "name": "3 Day Drop Shoulder Tee (Shadow)",
-        "group": "3 Day Drop Shoulder Tee",
-        "color": "Shadow",
-        "price": "$40",
-        "category": "Apparel",
-        "material": "100% Cotton",
-        "note": "Pre-order · ships in about 2 weeks",
-        "image": "assets/3-day-ds2-charcoal.webp",
-        "sizes": [
-          "S",
-          "M",
-          "L",
-          "XL",
-          "XXL"
-        ]
-      },
-      {
-        "name": "3 Day Drop Shoulder Tee (Black)",
-        "price": "$40",
-        "category": "Apparel",
-        "material": "100% Cotton",
-        "note": "Pre-order · ships in about 2 weeks",
-        "image": "assets/3-day-ds2-black.webp",
-        "sizes": [
-          "S",
-          "M",
-          "L",
-          "XL",
-          "XXL"
-        ],
-        "group": "3 Day Drop Shoulder Tee",
-        "color": "Black"
-      },
-      {
         "name": "3 Day Drop Shoulder Tee (White)",
         "price": "$40",
         "category": "Apparel",
         "material": "100% Cotton",
         "note": "Pre-order · ships in about 2 weeks",
-        "image": "assets/3-day-ds2-white.webp",
+        "image": "assets/3-day-ds3-white.webp",
         "sizes": [
           "S",
           "M",
@@ -851,17 +817,51 @@
         "color": "White"
       },
       {
-        "name": "Cerberus Drop Shoulder Tee (Shadow)",
-        "group": "Cerberus Drop Shoulder Tee",
+        "name": "3 Day Drop Shoulder Tee (Black)",
+        "price": "$40",
+        "category": "Apparel",
+        "material": "100% Cotton",
+        "note": "Pre-order · ships in about 2 weeks",
+        "image": "assets/3-day-ds3-black.webp",
+        "sizes": [
+          "S",
+          "M",
+          "L",
+          "XL",
+          "XXL"
+        ],
+        "group": "3 Day Drop Shoulder Tee",
+        "color": "Black"
+      },
+      {
+        "name": "3 Day Drop Shoulder Tee (Shadow)",
+        "group": "3 Day Drop Shoulder Tee",
         "color": "Shadow",
+        "price": "$40",
+        "category": "Apparel",
+        "material": "100% Cotton",
+        "note": "Pre-order · ships in about 2 weeks",
+        "image": "assets/3-day-ds3-charcoal.webp",
+        "sizes": [
+          "S",
+          "M",
+          "L",
+          "XL",
+          "XXL"
+        ]
+      },
+      {
+        "name": "Cerberus Drop Shoulder Tee (White)",
+        "group": "Cerberus Drop Shoulder Tee",
+        "color": "White",
         "price": "$45",
         "category": "Apparel",
         "material": "100% Cotton · Front & back print",
         "note": "Pre-order · ships in about 2 weeks",
-        "image": "assets/cerberus-ds2-charcoal.webp",
+        "image": "assets/cerberus-ds3-white.webp",
         "images": [
-          "assets/cerberus-ds2-charcoal.webp",
-          "assets/cerberus-ds2-charcoal-back.webp"
+          "assets/cerberus-ds3-white.webp",
+          "assets/cerberus-ds3-white-back.webp"
         ],
         "sizes": [
           "S",
@@ -879,10 +879,10 @@
         "category": "Apparel",
         "material": "100% Cotton · Front & back print",
         "note": "Pre-order · ships in about 2 weeks",
-        "image": "assets/cerberus-ds2-black.webp",
+        "image": "assets/cerberus-ds3-black.webp",
         "images": [
-          "assets/cerberus-ds2-black.webp",
-          "assets/cerberus-ds2-black-back.webp"
+          "assets/cerberus-ds3-black.webp",
+          "assets/cerberus-ds3-black-back.webp"
         ],
         "sizes": [
           "S",
@@ -893,17 +893,17 @@
         ]
       },
       {
-        "name": "Cerberus Drop Shoulder Tee (White)",
+        "name": "Cerberus Drop Shoulder Tee (Shadow)",
         "group": "Cerberus Drop Shoulder Tee",
-        "color": "White",
+        "color": "Shadow",
         "price": "$45",
         "category": "Apparel",
         "material": "100% Cotton · Front & back print",
         "note": "Pre-order · ships in about 2 weeks",
-        "image": "assets/cerberus-ds2-white.webp",
+        "image": "assets/cerberus-ds3-charcoal.webp",
         "images": [
-          "assets/cerberus-ds2-white.webp",
-          "assets/cerberus-ds2-white-back.webp"
+          "assets/cerberus-ds3-charcoal.webp",
+          "assets/cerberus-ds3-charcoal-back.webp"
         ],
         "sizes": [
           "S",
