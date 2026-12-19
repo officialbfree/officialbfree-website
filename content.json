@@ -911,8 +911,7 @@
         "category": "Stickers",
         "image": "assets/sticker-3-day.png",
         "shipping": "2.00",
-        "shippingEachExtra": "0.00",
-        "note": "Pre-order · ships in about 2 weeks"
+        "shippingEachExtra": "0.00"
       },
       {
         "name": "Menace In Paradise Sticker (Red)",
@@ -920,8 +919,7 @@
         "category": "Stickers",
         "image": "assets/sticker-menace-in-paradise-mark-red.png",
         "shipping": "2.00",
-        "shippingEachExtra": "0.00",
-        "note": "Pre-order · ships in about 2 weeks"
+        "shippingEachExtra": "0.00"
       },
       {
         "name": "B Free Sticker",
@@ -938,8 +936,7 @@
         "category": "Stickers",
         "image": "assets/sticker-play-4-keeps.png",
         "shipping": "2.00",
-        "shippingEachExtra": "0.00",
-        "note": "Pre-order · ships in about 2 weeks"
+        "shippingEachExtra": "0.00"
       },
       {
         "name": "Menace In Paradise Sticker (Black)",
