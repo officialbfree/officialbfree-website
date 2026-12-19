@@ -792,7 +792,7 @@
         "category": "Apparel",
         "material": "7.5 oz Heavyweight · 100% Cotton · Garment-dyed",
         "note": "Pre-order · ships in about 2 weeks",
-        "image": "assets/3-day-real6-white.webp",
+        "image": "assets/3-day-real7-white.webp",
         "sizes": [
           "S",
           "M",
@@ -811,7 +811,7 @@
         "category": "Apparel",
         "material": "7.5 oz Heavyweight · 100% Cotton · Garment-dyed",
         "note": "Pre-order · ships in about 2 weeks",
-        "image": "assets/3-day-real6-black.webp",
+        "image": "assets/3-day-real7-black.webp",
         "sizes": [
           "S",
           "M",
@@ -832,7 +832,7 @@
         "category": "Apparel",
         "material": "7.5 oz Heavyweight · 100% Cotton · Garment-dyed",
         "note": "Pre-order · ships in about 2 weeks",
-        "image": "assets/3-day-real6-charcoal.webp",
+        "image": "assets/3-day-real7-charcoal.webp",
         "sizes": [
           "S",
           "M",
@@ -851,10 +851,10 @@
         "category": "Apparel",
         "material": "7.5 oz Heavyweight · 100% Cotton · Garment-dyed · Front & back print",
         "note": "Pre-order · ships in about 2 weeks",
-        "image": "assets/cerberus-real6-white.webp",
+        "image": "assets/cerberus-real7-white.webp",
         "images": [
-          "assets/cerberus-real6-white.webp",
-          "assets/cerberus-real6-white-back.webp"
+          "assets/cerberus-real7-white.webp",
+          "assets/cerberus-real7-white-back.webp"
         ],
         "sizes": [
           "S",
@@ -874,10 +874,10 @@
         "category": "Apparel",
         "material": "7.5 oz Heavyweight · 100% Cotton · Garment-dyed · Front & back print",
         "note": "Pre-order · ships in about 2 weeks",
-        "image": "assets/cerberus-real6-black.webp",
+        "image": "assets/cerberus-real7-black.webp",
         "images": [
-          "assets/cerberus-real6-black.webp",
-          "assets/cerberus-real6-black-back.webp"
+          "assets/cerberus-real7-black.webp",
+          "assets/cerberus-real7-black-back.webp"
         ],
         "sizes": [
           "S",
@@ -897,10 +897,10 @@
         "category": "Apparel",
         "material": "7.5 oz Heavyweight · 100% Cotton · Garment-dyed · Front & back print",
         "note": "Pre-order · ships in about 2 weeks",
-        "image": "assets/cerberus-real6-charcoal.webp",
+        "image": "assets/cerberus-real7-charcoal.webp",
         "images": [
-          "assets/cerberus-real6-charcoal.webp",
-          "assets/cerberus-real6-charcoal-back.webp"
+          "assets/cerberus-real7-charcoal.webp",
+          "assets/cerberus-real7-charcoal-back.webp"
         ],
         "sizes": [
           "S",
