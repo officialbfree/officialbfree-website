@@ -854,7 +854,7 @@
         "image": "assets/cerberus-real7-white.webp",
         "images": [
           "assets/cerberus-real7-white.webp",
-          "assets/cerberus-real7-white-back.webp"
+          "assets/cerberus-real8-white-back.webp"
         ],
         "sizes": [
           "S",
@@ -877,7 +877,7 @@
         "image": "assets/cerberus-real7-black.webp",
         "images": [
           "assets/cerberus-real7-black.webp",
-          "assets/cerberus-real7-black-back.webp"
+          "assets/cerberus-real8-black-back.webp"
         ],
         "sizes": [
           "S",
@@ -900,7 +900,7 @@
         "image": "assets/cerberus-real7-charcoal.webp",
         "images": [
           "assets/cerberus-real7-charcoal.webp",
-          "assets/cerberus-real7-charcoal-back.webp"
+          "assets/cerberus-real8-charcoal-back.webp"
         ],
         "sizes": [
           "S",
