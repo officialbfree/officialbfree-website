@@ -832,7 +832,8 @@ var SITE_CONTENT = null;
         '<div class="qv-media"><div class="qv-zoom" tabindex="0" aria-label="Product photo. Click to zoom."><img alt=""></div>' +
         '<div class="qv-thumbs" hidden></div></div>' +
         '<div class="qv-info"><p class="qv-cat eyebrow"></p><h2 class="qv-name"></h2><p class="qv-price"></p>' +
-          '<p class="qv-mat"></p><p class="qv-note"></p><div class="qv-swatches"></div><div class="qv-buy"></div>' +
+          '<p class="qv-mat"></p><p class="qv-note"></p><p class="qv-desc"></p><div class="qv-swatches"></div><div class="qv-buy"></div>' +
+          '<details class="qv-size" hidden><summary>Size chart</summary><div class="qv-size-body"></div></details>' +
           '<p class="qv-tip">Click the photo to zoom in. Click again to zoom out.</p></div>' +
       "</div>";
     document.body.appendChild(qv);
@@ -859,6 +860,19 @@ var SITE_CONTENT = null;
       qv.querySelector(".qv-price").textContent = p.price || "";
       var mat = qv.querySelector(".qv-mat"); mat.textContent = p.material || ""; mat.hidden = !filled(p.material);
       var note = qv.querySelector(".qv-note"); note.textContent = p.note || ""; note.hidden = !filled(p.note);
+      var desc = qv.querySelector(".qv-desc"); desc.textContent = p.description || ""; desc.hidden = !filled(p.description);
+      var sz = qv.querySelector(".qv-size"), chart = (SITE_CONTENT.store.sizeCharts || {})[p.sizeChart];
+      if (chart) {
+        var t = '<table class="size-table"><thead><tr><th>Size</th>';
+        for (var c = 0; c < chart.columns.length; c++) t += "<th>" + chart.columns[c] + "</th>";
+        t += "</tr></thead><tbody>";
+        for (var r = 0; r < chart.rows.length; r++) {
+          t += "<tr>"; for (var k = 0; k < chart.rows[r].length; k++) t += (k ? "<td>" : "<th>") + chart.rows[r][k] + (k ? "</td>" : "</th>"); t += "</tr>";
+        }
+        sz.querySelector(".qv-size-body").innerHTML = '<p class="size-title">' + chart.title + "</p>" + t + "</tbody></table>" +
+          (chart.note ? '<p class="size-note">' + chart.note + "</p>" : "");
+        sz.hidden = false; sz.open = false;
+      } else { sz.hidden = true; }
       box = card.querySelector(".product-buybox:not([hidden])");
       if (box) { holder = document.createComment("buybox"); box.parentNode.insertBefore(holder, box); qv.querySelector(".qv-buy").appendChild(box); }
       qv.hidden = false; document.body.classList.add("qv-open");

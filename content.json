@@ -757,7 +757,9 @@
           "XXL": 0
         },
         "group": "Play 4 Keeps Tee",
-        "color": "White"
+        "color": "White",
+        "description": "Classic everyday tee in 100% cotton with a regular, true-to-size fit and a ribbed crew collar. Wash cold, inside out.",
+        "sizeChart": "classic"
       },
       {
         "name": "Play 4 Keeps Tee (Black)",
@@ -780,13 +782,15 @@
           "XXL": 0
         },
         "group": "Play 4 Keeps Tee",
-        "color": "Black"
+        "color": "Black",
+        "description": "Classic everyday tee in 100% cotton with a regular, true-to-size fit and a ribbed crew collar. Wash cold, inside out.",
+        "sizeChart": "classic"
       },
       {
         "name": "3 Day Drop Shoulder Tee (White)",
         "price": "$40",
         "category": "Apparel",
-        "material": "100% Cotton",
+        "material": "7.5 oz Heavyweight · 100% Cotton · Garment-dyed",
         "note": "Pre-order · ships in about 2 weeks",
         "image": "assets/3-day-real6-white.webp",
         "sizes": [
@@ -797,13 +801,15 @@
           "XXL"
         ],
         "group": "3 Day Drop Shoulder Tee",
-        "color": "White"
+        "color": "White",
+        "description": "Heavyweight 7.5 oz, 100% cotton tee, garment-dyed for a broken-in, vintage-washed look. Cut oversized and boxy with dropped shoulders, a roomy body and a thick ribbed collar that holds its shape. Not your average blank tee: it runs big on purpose. Take your usual size for the baggy streetwear fit, or size down one for a closer fit. Wash cold, inside out.",
+        "sizeChart": "dropShoulder"
       },
       {
         "name": "3 Day Drop Shoulder Tee (Black)",
         "price": "$40",
         "category": "Apparel",
-        "material": "100% Cotton",
+        "material": "7.5 oz Heavyweight · 100% Cotton · Garment-dyed",
         "note": "Pre-order · ships in about 2 weeks",
         "image": "assets/3-day-real6-black.webp",
         "sizes": [
@@ -814,7 +820,9 @@
           "XXL"
         ],
         "group": "3 Day Drop Shoulder Tee",
-        "color": "Black"
+        "color": "Black",
+        "description": "Heavyweight 7.5 oz, 100% cotton tee, garment-dyed for a broken-in, vintage-washed look. Cut oversized and boxy with dropped shoulders, a roomy body and a thick ribbed collar that holds its shape. Not your average blank tee: it runs big on purpose. Take your usual size for the baggy streetwear fit, or size down one for a closer fit. Wash cold, inside out.",
+        "sizeChart": "dropShoulder"
       },
       {
         "name": "3 Day Drop Shoulder Tee (Shadow)",
@@ -822,7 +830,7 @@
         "color": "Shadow",
         "price": "$40",
         "category": "Apparel",
-        "material": "100% Cotton",
+        "material": "7.5 oz Heavyweight · 100% Cotton · Garment-dyed",
         "note": "Pre-order · ships in about 2 weeks",
         "image": "assets/3-day-real6-charcoal.webp",
         "sizes": [
@@ -831,7 +839,9 @@
           "L",
           "XL",
           "XXL"
-        ]
+        ],
+        "description": "Heavyweight 7.5 oz, 100% cotton tee, garment-dyed for a broken-in, vintage-washed look. Cut oversized and boxy with dropped shoulders, a roomy body and a thick ribbed collar that holds its shape. Not your average blank tee: it runs big on purpose. Take your usual size for the baggy streetwear fit, or size down one for a closer fit. Wash cold, inside out.",
+        "sizeChart": "dropShoulder"
       },
       {
         "name": "Cerberus Drop Shoulder Tee (White)",
@@ -839,7 +849,7 @@
         "color": "White",
         "price": "$45",
         "category": "Apparel",
-        "material": "100% Cotton · Front & back print",
+        "material": "7.5 oz Heavyweight · 100% Cotton · Garment-dyed · Front & back print",
         "note": "Pre-order · ships in about 2 weeks",
         "image": "assets/cerberus-real6-white.webp",
         "images": [
@@ -852,7 +862,9 @@
           "L",
           "XL",
           "XXL"
-        ]
+        ],
+        "description": "Heavyweight 7.5 oz, 100% cotton tee, garment-dyed for a broken-in, vintage-washed look. Cut oversized and boxy with dropped shoulders, a roomy body and a thick ribbed collar that holds its shape. Not your average blank tee: it runs big on purpose. Take your usual size for the baggy streetwear fit, or size down one for a closer fit. Wash cold, inside out.",
+        "sizeChart": "dropShoulder"
       },
       {
         "name": "Cerberus Drop Shoulder Tee (Black)",
@@ -860,7 +872,7 @@
         "color": "Black",
         "price": "$45",
         "category": "Apparel",
-        "material": "100% Cotton · Front & back print",
+        "material": "7.5 oz Heavyweight · 100% Cotton · Garment-dyed · Front & back print",
         "note": "Pre-order · ships in about 2 weeks",
         "image": "assets/cerberus-real6-black.webp",
         "images": [
@@ -873,7 +885,9 @@
           "L",
           "XL",
           "XXL"
-        ]
+        ],
+        "description": "Heavyweight 7.5 oz, 100% cotton tee, garment-dyed for a broken-in, vintage-washed look. Cut oversized and boxy with dropped shoulders, a roomy body and a thick ribbed collar that holds its shape. Not your average blank tee: it runs big on purpose. Take your usual size for the baggy streetwear fit, or size down one for a closer fit. Wash cold, inside out.",
+        "sizeChart": "dropShoulder"
       },
       {
         "name": "Cerberus Drop Shoulder Tee (Shadow)",
@@ -881,7 +895,7 @@
         "color": "Shadow",
         "price": "$45",
         "category": "Apparel",
-        "material": "100% Cotton · Front & back print",
+        "material": "7.5 oz Heavyweight · 100% Cotton · Garment-dyed · Front & back print",
         "note": "Pre-order · ships in about 2 weeks",
         "image": "assets/cerberus-real6-charcoal.webp",
         "images": [
@@ -894,7 +908,9 @@
           "L",
           "XL",
           "XXL"
-        ]
+        ],
+        "description": "Heavyweight 7.5 oz, 100% cotton tee, garment-dyed for a broken-in, vintage-washed look. Cut oversized and boxy with dropped shoulders, a roomy body and a thick ribbed collar that holds its shape. Not your average blank tee: it runs big on purpose. Take your usual size for the baggy streetwear fit, or size down one for a closer fit. Wash cold, inside out.",
+        "sizeChart": "dropShoulder"
       },
       {
         "name": "Sticker Pack (All 5)",
@@ -950,7 +966,79 @@
     ],
     "heroVideoFile": "assets/video/just-broke-up-hero-hd-1080.mp4",
     "heroVideoFileMobile": "assets/video/just-broke-up-hero-hd-720.mp4",
-    "heroVideoPoster": "assets/video/just-broke-up-hero-hd-poster.jpg"
+    "heroVideoPoster": "assets/video/just-broke-up-hero-hd-poster.jpg",
+    "sizeCharts": {
+      "dropShoulder": {
+        "title": "Heavyweight Drop Shoulder Tee · measured laid flat, in inches",
+        "columns": [
+          "Chest (pit to pit)",
+          "Length"
+        ],
+        "rows": [
+          [
+            "S",
+            "22¾",
+            "26¾"
+          ],
+          [
+            "M",
+            "24¾",
+            "27¼"
+          ],
+          [
+            "L",
+            "26½",
+            "29¼"
+          ],
+          [
+            "XL",
+            "28",
+            "31¼"
+          ],
+          [
+            "XXL",
+            "30",
+            "31¼"
+          ]
+        ],
+        "note": "Oversized, boxy cut: about 4–5\" wider and a bit shorter than a regular tee in the same size. Take your usual size for the intended baggy look, or size down one for a closer fit. Garment-dyed, so allow up to ½\" variation."
+      },
+      "classic": {
+        "title": "Classic Tee · measured laid flat, in inches",
+        "columns": [
+          "Chest (pit to pit)",
+          "Length"
+        ],
+        "rows": [
+          [
+            "S",
+            "18",
+            "28"
+          ],
+          [
+            "M",
+            "20",
+            "29"
+          ],
+          [
+            "L",
+            "22",
+            "30"
+          ],
+          [
+            "XL",
+            "24",
+            "31"
+          ],
+          [
+            "XXL",
+            "26",
+            "32"
+          ]
+        ],
+        "note": "Regular fit, true to size. Compare with a tee you already own for the best fit."
+      }
+    }
   },
   "about": {
     "bio": "B Free is a Detroit hip-hop and R&B artist who blends high-energy performance with melodic songwriting. Working alongside his brother and producer Prod. By Bert, he has built a catalog with 35M+ streams and views, appeared on Netflix's Rhythm + Flow, holds a writing credit on a record with J. Cole and Anderson .Paak, performed at SXSW and Movement, and partnered with the Detroit Pistons and Puma.",

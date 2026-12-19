@@ -1419,3 +1419,18 @@ body.qv-open { overflow: hidden; }
   color: var(--muted, #bbb); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
 .qv-thumb:hover { color: var(--text); }
 .qv-thumb.is-on { border-color: var(--accent); color: var(--text); background: rgba(242,236,225,0.06); }
+
+/* Product description + size chart in the close-up view */
+.qv-desc { margin: 10px 0 4px; font-size: 0.88rem; line-height: 1.55; color: var(--muted, #bbb); }
+.qv-desc[hidden], .qv-size[hidden] { display: none !important; }
+.qv-size { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+.qv-size summary { cursor: pointer; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text); list-style: none; }
+.qv-size summary::-webkit-details-marker { display: none; }
+.qv-size summary::after { content: " +"; color: var(--accent); }
+.qv-size[open] summary::after { content: " \2212"; }
+.size-title { margin: 10px 0 6px; font-size: 0.78rem; color: var(--muted, #bbb); }
+.size-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.size-table th, .size-table td { padding: 6px 8px; text-align: center; border-bottom: 1px solid var(--line); }
+.size-table thead th { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted, #bbb); font-weight: 700; }
+.size-table tbody th { text-align: left; font-weight: 700; color: var(--text); }
+.size-note { margin-top: 8px; font-size: 0.75rem; line-height: 1.5; color: var(--muted, #bbb); }
