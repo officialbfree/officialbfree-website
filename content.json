@@ -65,7 +65,7 @@
           "name": "Audiomack",
           "icon": "assets/icons/audiomack.svg",
           "action": "Play",
-          "url": "https://audiomack.com/officialbfree/album/know-what-im-saying"
+          "url": "https://audiomack.com/bfree/album/know-what-im-saying"
         },
         {
           "name": "Deezer",
@@ -707,7 +707,7 @@
       "YouTube Music": "https://music.youtube.com/browse/MPREb_YSlT9j1mzBk",
       "SoundCloud": "https://soundcloud.com/officialbfree/know-what-im-saying",
       "Deezer": "https://www.deezer.com/album/1071726832",
-      "Audiomack": "https://audiomack.com/officialbfree/album/know-what-im-saying",
+      "Audiomack": "https://audiomack.com/bfree/album/know-what-im-saying",
       "Qobuz": "https://open.qobuz.com/album/y6ufrww3chfca"
     },
     "currentSlug": "know-what-im-saying"
