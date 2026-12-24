@@ -478,10 +478,16 @@ var SITE_CONTENT = null;
   }
   function savedCode() { try { return localStorage.getItem(DISCOUNT_KEY) || ""; } catch (e) { return ""; } }
   function saveCode(c) { try { localStorage.setItem(DISCOUNT_KEY, c); } catch (e) {} }
-  function validCode(c) {
+  // Codes from earlier promos keep working at the percent they were given out at.
+  var OLD_CODES = { BFREE10: 10 };
+  function codePercent(c) {
     var cfg = signupCfg();
-    return !!(c && cfg.code && String(c).trim().toUpperCase() === String(cfg.code).toUpperCase());
+    c = String(c || "").trim().toUpperCase();
+    if (!c) return 0;
+    if (cfg.code && c === String(cfg.code).toUpperCase()) return parseFloat(cfg.discountPercent) || 0;
+    return OLD_CODES[c] || 0;
   }
+  function validCode(c) { return codePercent(c) > 0; }
   // Stock per size comes from the product's "stock" in content.json.
   // A product without "stock" is treated as unlimited (e.g. stickers).
   function stockOf(p, size) {
@@ -521,7 +527,7 @@ var SITE_CONTENT = null;
       for (var v = 0; v < units.length; v++) if (v !== top) ship += units[v].extra;
     }
     var disc = 0;
-    if (validCode(savedCode())) disc = Math.round(sub * (parseFloat(signupCfg().discountPercent) || 0)) / 100;
+    if (validCode(savedCode())) disc = Math.round(sub * codePercent(savedCode())) / 100;
     var rate = parseFloat(pp.taxRate) || 0;
     var tax = Math.round((sub - disc) * rate) / 100;
     return { sub: sub, disc: disc, ship: ship, tax: tax, total: sub - disc + ship + tax, count: units.length };
@@ -753,7 +759,7 @@ var SITE_CONTENT = null;
           : '<form class="cart-code"><input type="text" placeholder="Discount code" aria-label="Discount code">' +
             '<button type="submit">Apply</button></form><p class="cart-code-msg" hidden></p>') +
         '<dl class="cart-sum"><dt>Subtotal</dt><dd>' + money(t.sub) + "</dd>" +
-        (t.disc > 0 ? "<dt>Discount (" + (parseFloat(signupCfg().discountPercent) || 0) + "% off)</dt><dd>&minus;" + money(t.disc) + "</dd>" : "") +
+        (t.disc > 0 ? "<dt>Discount (" + codePercent(savedCode()) + "% off)</dt><dd>&minus;" + money(t.disc) + "</dd>" : "") +
         "<dt>Shipping</dt><dd>" + money(t.ship) + "</dd>" +
         "<dt>Sales tax</dt><dd>" + money(t.tax) + "</dd>" +
         '<dt class="cart-total">Total</dt><dd class="cart-total">' + money(t.total) + "</dd></dl>" +
@@ -1450,7 +1456,7 @@ var SITE_CONTENT = null;
         '<button type="button" class="signup-x" data-close aria-label="Close">&times;</button>' +
         '<div class="signup-copy">' +
           '<p class="eyebrow">Join the list</p>' +
-          '<h2 class="display signup-title"' + (intl ? "" : ' data-signup="headline"') + ">" + (intl ? intl.headline : "Get 10% off") + "</h2>" +
+          '<h2 class="display signup-title"' + (intl ? "" : ' data-signup="headline"') + ">" + (intl ? intl.headline : "Get " + (parseFloat(cfg.discountPercent) || 0) + "% off") + "</h2>" +
           '<p class="signup-sub"' + (intl ? "" : ' data-signup="subhead"') + ">" + (intl ? intl.subhead : "") + "</p>" +
         "</div>" +
         '<form name="signup" method="POST" class="signup-form">' +
@@ -1473,7 +1479,7 @@ var SITE_CONTENT = null;
           ? '<div class="signup-done" hidden>' +
               '<p class="eyebrow">You\'re in</p>' +
               '<p class="signup-done-line">Welcome to the list.</p>' +
-              '<p class="signup-sub">You\'ll hear about new music from B Free first. Your 10% merch code is <b class="signup-code"></b> too.</p>' +
+              '<p class="signup-sub">You\'ll hear about new music from B Free first. Your ' + (parseFloat(cfg.discountPercent) || 0) + '% merch code is <b class="signup-code"></b> too.</p>' +
               '<a class="btn btn-primary" href="/music#comfy-cozy">Listen to Comfy Cozy</a>' +
             "</div>"
           : '<div class="signup-done" hidden>' +

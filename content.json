@@ -713,10 +713,10 @@
     "currentSlug": "know-what-im-saying"
   },
   "signup": {
-    "discountPercent": 10,
-    "code": "BFREE10",
-    "headline": "Get 10% off",
-    "subhead": "Join the list for first access to merch drops, new music and shows, plus 10% off your order.",
+    "discountPercent": 15,
+    "code": "BFREE15",
+    "headline": "Get 15% off",
+    "subhead": "Join the list for first access to merch drops, new music and shows, plus 15% off your order.",
     "intl": {
       "headline": "Hear it first",
       "subhead": "Join the list and get new music, videos and drops from B Free before anyone else.",
