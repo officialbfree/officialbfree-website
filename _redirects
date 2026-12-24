@@ -1,0 +1,3 @@
+# Short links for YouTube comments. Each one tags which video sent the visitor.
+/yt /music?utm_source=youtube&utm_medium=comment&utm_campaign=youtube 302
+/yt/:video /music?utm_source=youtube&utm_medium=comment&utm_campaign=:video 302

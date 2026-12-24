@@ -1434,3 +1434,16 @@ body.qv-open { overflow: hidden; }
 .size-table thead th { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted, #bbb); font-weight: 700; }
 .size-table tbody th { text-align: left; font-weight: 700; color: var(--text); }
 .size-note { margin-top: 8px; font-size: 0.75rem; line-height: 1.5; color: var(--muted, #bbb); }
+
+/* ---------- privacy policy + small legal links ---------- */
+.signup-legal { margin: 0; font-size: 0.62rem; line-height: 1.4; color: var(--dim); text-align: center; }
+.signup-legal a, .footer-legal { color: inherit; text-decoration: underline; }
+.footer-legal { margin-left: 0.8rem; }
+.legal { max-width: 46rem; margin: 0 auto; padding: 9rem 1.5rem 5rem; line-height: 1.7; }
+.legal h2 { margin: 2.4rem 0 0.6rem; font-size: 1.15rem; }
+.legal p, .legal li { color: var(--dim); }
+.legal b { color: inherit; }
+.legal p + p { margin-top: 0.8rem; }
+.legal ul { margin: 0.4rem 0 0.8rem; padding-left: 1.2rem; }
+.legal li { margin: 0.3rem 0; }
+.legal a { color: var(--accent); }

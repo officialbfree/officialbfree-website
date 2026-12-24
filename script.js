@@ -146,7 +146,7 @@ var SITE_CONTENT = null;
     footer.innerHTML =
       '<div class="footer-inner">' +
         '<p class="footer-ghost" aria-hidden="true">' + SITE_CONTENT.artistName + "</p>" +
-        '<p class="footer-copy">' + f.copyright + "</p>" +
+        '<p class="footer-copy">' + f.copyright + ' <a class="footer-legal" href="/privacy">Privacy Policy</a></p>' +
       "</div>";
   }
 
@@ -1437,6 +1437,7 @@ var SITE_CONTENT = null;
     var cfg = signupCfg();
     if (!filled(cfg.code)) return;
     var page = document.body.getAttribute("data-page") || "";
+    if (page === "privacy") return;   // don't cover the policy with the pop-up
     var intl = !isUSVisitor() && cfg.intl ? cfg.intl : null;
     var wrap = document.createElement("div");
     wrap.className = "signup-modal" + (intl ? " is-intl" : "");
@@ -1466,6 +1467,7 @@ var SITE_CONTENT = null;
           '<button type="submit" class="btn btn-primary signup-btn">' + (intl ? intl.button : "Unlock my discount") + "</button>" +
           '<p class="signup-error" hidden>Something went wrong. Please try again.</p>' +
           '<button type="button" class="signup-nothanks" data-close>No thanks</button>' +
+          '<p class="signup-legal">By signing up you agree to our <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p>' +
         "</form>" +
         (intl
           ? '<div class="signup-done" hidden>' +
