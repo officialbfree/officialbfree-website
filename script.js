@@ -25,6 +25,13 @@ var SITE_CONTENT = null;
     return isExternal(href) ? ' target="_blank" rel="noopener"' : "";
   }
 
+  // Turn "music.html#x" into the clean "/music#x" address Google indexes.
+  function cleanHref(h) {
+    if (!h || isExternal(h)) return h;
+    if (h === "index.html") return "/";
+    return h.replace(/^([a-z0-9-]+)\.html/i, "/$1");
+  }
+
   function currentPage() {
     // Works with both /music.html and the short /music addresses Cloudflare uses.
     var p = window.location.pathname.split("/").pop();
@@ -77,13 +84,13 @@ var SITE_CONTENT = null;
     for (var i = 0; i < SITE_CONTENT.nav.length; i++) {
       var item = SITE_CONTENT.nav[i];
       var active = item.href === current;
-      links += '<a href="' + item.href + '" class="nav-link' + (active ? " active" : "") + '"' +
+      links += '<a href="' + cleanHref(item.href) + '" class="nav-link' + (active ? " active" : "") + '"' +
                (active ? ' aria-current="page"' : "") + ">" + item.label + "</a>";
     }
 
     header.innerHTML =
       '<div class="nav-inner">' +
-        '<a class="brand" href="index.html">' + SITE_CONTENT.artistName + "</a>" +
+        '<a class="brand" href="/">' + SITE_CONTENT.artistName + "</a>" +
         '<nav class="nav-links" aria-label="Primary">' +
           links +
           '<span class="nav-sep" aria-hidden="true"></span>' +
@@ -100,7 +107,7 @@ var SITE_CONTENT = null;
     var menuLinks = "";
     for (var j = 0; j < SITE_CONTENT.nav.length; j++) {
       var m = SITE_CONTENT.nav[j];
-      menuLinks += '<a href="' + m.href + '" class="mobile-link' +
+      menuLinks += '<a href="' + cleanHref(m.href) + '" class="mobile-link' +
                    (m.href === current ? " active" : "") + '">' + m.label + "</a>";
     }
     menu.innerHTML =
@@ -978,7 +985,7 @@ var SITE_CONTENT = null;
       // Booking button sends visitors to the Contact page form.
       // Button text comes from about.booking.contactLabel in content.json.
       var label = filled(a.booking.contactLabel) ? a.booking.contactLabel : "Get in touch";
-      email.innerHTML = '<a class="btn btn-primary" href="contact.html">' + label +
+      email.innerHTML = '<a class="btn btn-primary" href="/contact">' + label +
                         ' <span aria-hidden="true">&rarr;</span></a>';
     }
 
@@ -1465,13 +1472,13 @@ var SITE_CONTENT = null;
               '<p class="eyebrow">You\'re in</p>' +
               '<p class="signup-done-line">Welcome to the list.</p>' +
               '<p class="signup-sub">You\'ll hear about new music from B Free first. Your 10% merch code is <b class="signup-code"></b> too.</p>' +
-              '<a class="btn btn-primary" href="music.html#comfy-cozy">Listen to Comfy Cozy</a>' +
+              '<a class="btn btn-primary" href="/music#comfy-cozy">Listen to Comfy Cozy</a>' +
             "</div>"
           : '<div class="signup-done" hidden>' +
               '<p class="eyebrow">You\'re in</p>' +
               '<p class="signup-done-line">Your code: <b class="signup-code"></b></p>' +
               '<p class="signup-sub">It\'s already applied to your cart on this device. Use the code at checkout anywhere else.</p>' +
-              '<a class="btn btn-primary" href="store.html">Shop now</a>' +
+              '<a class="btn btn-primary" href="/store">Shop now</a>' +
             "</div>") +
       "</div>";
     document.body.appendChild(wrap);
