@@ -1,3 +1,25 @@
 {
-  "releases": []
+  "releases": [
+    {
+      "release": "know-what-im-saying",
+      "artists": "B Free & Prod. By Bert",
+      "year": "2026"
+    },
+    {
+      "release": "comfy-cozy",
+      "artists": "B Free & Prod. By Bert"
+    },
+    {
+      "release": "3-day",
+      "artists": "B Free & Prod. By Bert"
+    },
+    {
+      "release": "sentimiento",
+      "artists": "B Free & Prod. By Bert"
+    },
+    {
+      "release": "goodbye-freestyle",
+      "artists": "B Free & Prod. By Bert"
+    }
+  ]
 }

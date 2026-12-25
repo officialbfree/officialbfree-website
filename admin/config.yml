@@ -191,7 +191,7 @@ collections:
                 widget: "select"
                 options:
                   # RELEASE-OPTIONS-START
-                  - { label: "Know What I'm Saying", value: "know-what-im-saying" }
+                  - { label: "Know What I'm Saying (2026)", value: "know-what-im-saying" }
                   - { label: "Comfy Cozy (2026)", value: "comfy-cozy" }
                   - { label: "3 DAY (2025)", value: "3-day" }
                   - { label: "Sentimiento (2025)", value: "sentimiento" }
@@ -233,5 +233,7 @@ collections:
                   # RELEASE-OPTIONS-END
               - { label: "Story (2-3 sentences about the song)", name: "story", widget: "text", required: false }
               - { label: "Lyrics (put [Verse 1], [Chorus] etc. on their own lines, blank line between sections)", name: "lyrics", widget: "text", required: false }
+              - { label: "Primary artists (only if it's a collab, e.g. B Free & Prod. By Bert)", name: "artists", widget: "string", required: false }
+              - { label: "Release year (if missing)", name: "year", widget: "string", required: false }
               - { label: "Other producers (leave blank for Prod. By Bert)", name: "producedBy", widget: "string", required: false }
               - { label: "Genius link for this song (optional)", name: "genius", widget: "string", required: false }

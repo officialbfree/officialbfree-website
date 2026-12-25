@@ -1656,6 +1656,15 @@ var SITE_CONTENT = null;
             var p = document.createElement("p"); p.className = "rp-story-text"; p.textContent = t.trim(); col.appendChild(p);
           });
         }
+        if (filled(x.artists)) {
+          var who = x.artists.trim(), line = document.querySelector(".rp-artist");
+          if (line && line.firstChild && line.firstChild.nodeType === 3) line.firstChild.nodeValue = who + " ";
+          var arows = document.querySelectorAll(".rp-credits li");
+          for (var a = 0; a < arows.length; a++) {
+            var al = arows[a].querySelector("span");
+            if (al && /^artists?$/i.test(al.textContent.trim())) { al.textContent = /&|,| and /.test(who) ? "Artists" : "Artist"; arows[a].querySelector("strong").textContent = who; }
+          }
+        }
         if (filled(x.producedBy)) {
           var rows = document.querySelectorAll(".rp-credits li");
           for (var r = 0; r < rows.length; r++) {

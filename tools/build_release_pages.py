@@ -72,7 +72,7 @@ def releases(content):
     for r in out:
         r["slug"] = slug_of(r)
         x = extras.get(r["slug"], {})
-        for k in ("story", "lyrics", "genius"):
+        for k in ("story", "lyrics", "genius", "artists", "year"):
             if (x.get(k) or "").strip():
                 r[k] = x[k]
         if (x.get("producedBy") or "").strip():
@@ -94,6 +94,8 @@ def lyrics_html(text):
 
 def page(r, all_rel, idx):
     title = clean_title(r["title"])
+    artists = (r.get("artists") or "B Free").strip()
+    artist_list = [a.strip() for a in re.split(r"\s*(?:&|,| and )\s*", artists) if a.strip()]
     kind = r.get("type") or "Single"
     year = r.get("year") or ""
     url = "%s/music/%s" % (SITE, r["slug"])
@@ -105,8 +107,10 @@ def page(r, all_rel, idx):
 
     is_album = kind.lower() in ("album", "ep")
     noun = "album" if kind.lower() == "album" else ("EP" if kind.lower() == "ep" else "single")
-    intro = "%s is %s %s by B Free, the hip-hop and R&amp;B artist from Detroit%s%s." % (
+    by = " and ".join(e(a) for a in artist_list)
+    intro = "%s is %s %s by %s%s%s." % (
         e(title), "an" if noun[0] in "aeiouAE" else "a", noun,
+        by + (", the hip-hop and R&amp;B artist from Detroit" if artist_list == ["B Free"] else ", out of Detroit"),
         (", featuring " + e(cr["featuring"])) if cr.get("featuring") else "",
         (", released in " + e(year)) if year else "")
     desc = re.sub("<[^>]+>", "", intro).replace("&amp;", "&") + " Stream it, watch the video, and see the credits."
@@ -118,7 +122,7 @@ def page(r, all_rel, idx):
     if vid:
         streams += '<li><a class="stream-link" href="%s" target="_blank" rel="noopener">Music video <span class="stream-arrow">&rarr;</span></a></li>' % e(r["video"])
 
-    credit_rows = [("Artist", "B Free")]
+    credit_rows = [("Artists" if len(artist_list) > 1 else "Artist", " & ".join(artist_list))]
     for key, label in (("featuring", "Featuring"), ("writtenBy", "Written by"), ("producedBy", "Produced by"),
                        ("label", "Label")):
         if cr.get(key):
@@ -158,7 +162,7 @@ def page(r, all_rel, idx):
         "@context": "https://schema.org",
         "@type": "MusicAlbum" if is_album else "MusicRecording",
         "@id": url + "#release", "name": title, "url": url, "image": r["image"],
-        "byArtist": {"@type": "MusicGroup", "@id": ARTIST_ID, "name": "B Free"},
+        "byArtist": [{"@type": "MusicGroup", "@id": ARTIST_ID, "name": "B Free"}] + [{"@type": "MusicGroup", "name": a} for a in artist_list if a != "B Free"],
         "genre": ["Hip-Hop", "R&B"], "sameAs": [u for u in links.values() if u],
     }
     if year and re.match(r"^\d{4}$", str(year)):
@@ -168,7 +172,7 @@ def page(r, all_rel, idx):
     if vid:
         ld["subjectOf"] = {"@type": "VideoObject", "name": title + " (Official Video)", "embedUrl": "https://www.youtube.com/embed/" + vid,
                            "thumbnailUrl": "https://i.ytimg.com/vi/%s/hqdefault.jpg" % vid}
-    page_title = "%s by B Free | %s, Credits &amp; Stream" % (e(title), "Lyrics" if r.get("lyrics") else "Listen")
+    page_title = "%s by %s | %s, Credits &amp; Stream" % (e(title), e(" & ".join(artist_list)), "Lyrics" if r.get("lyrics") else "Listen")
 
     return """<!DOCTYPE html>
 <html lang="en">
@@ -187,7 +191,7 @@ def page(r, all_rel, idx):
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <meta property="og:type" content="music.{ogtype}">
   <meta property="og:site_name" content="B Free">
-  <meta property="og:title" content="{title} by B Free">
+  <meta property="og:title" content="{title} by {artistline}">
   <meta property="og:description" content="{desc}">
   <meta property="og:url" content="{url}">
   <meta property="og:image" content="{image}">
@@ -213,7 +217,7 @@ def page(r, all_rel, idx):
       <div>
         <p class="eyebrow">{kind}{yeardot}</p>
         <h1 class="display rp-title">{title}</h1>
-        <p class="rp-artist">B Free{featline}</p>
+        <p class="rp-artist">{artistline}{featline}</p>
         <ul class="rp-facts">{facts}</ul>
         <ul class="stream-list">{streams}</ul>
       </div>
@@ -237,6 +241,7 @@ def page(r, all_rel, idx):
 """.format(page_title=page_title, url=url, desc=e(desc), ogtype="album" if is_album else "song", title=e(title),
            image=e(r["image"]), ver=VERSION, ld=json.dumps(ld, indent=2, ensure_ascii=False), slug=r["slug"],
            kind=e(kind), yeardot=(" &middot; " + e(year)) if year else "",
+           artistline=e(" & ".join(artist_list)),
            featline=(' <em>&middot; feat. %s</em>' % e(cr["featuring"])) if cr.get("featuring") else "",
            facts=facts, streams=streams, sections="\n    ".join(sections), more=more_html)
 
