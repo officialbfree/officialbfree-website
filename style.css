@@ -1447,3 +1447,42 @@ body.qv-open { overflow: hidden; }
 .legal ul { margin: 0.4rem 0 0.8rem; padding-left: 1.2rem; }
 .legal li { margin: 0.3rem 0; }
 .legal a { color: var(--accent); }
+
+/* ---------- release pages (/music/<slug>, built by tools/build_release_pages.py) ---------- */
+.rp-crumbs { width: var(--container); margin: 0 auto; padding-top: 2.2rem; font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); }
+.rp-crumbs a { color: var(--dim); } .rp-crumbs a:hover { color: var(--text); }
+.rp-crumbs span { color: var(--accent); margin: 0 .5rem; }
+.rp-hero { width: var(--container); margin: 0 auto; padding: 2rem 0 clamp(3rem, 7vw, 5rem); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; border-bottom: 1px solid var(--line); }
+.rp-cover { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border: 1px solid var(--line); }
+.rp-title { font-size: clamp(2.8rem, 7vw, 5.6rem); margin-top: .8rem; line-height: .92; overflow-wrap: anywhere; }
+.rp-artist { margin-top: 1rem; font-size: 1.05rem; font-weight: 700; }
+.rp-artist em { font-style: normal; color: var(--dim); font-weight: 500; }
+.rp-facts { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.3rem; list-style: none; }
+.rp-facts li { border: 1px solid var(--line); padding: .35rem .75rem; font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--dim); }
+.rp-sec { width: var(--container); margin: 0 auto; padding-block: clamp(3rem, 7vw, 5rem); border-bottom: 1px solid var(--line); }
+.rp-sec h2 { font-size: clamp(1.9rem, 4.5vw, 3rem); margin: .8rem 0 1.8rem; }
+.rp-last { border-bottom: 0; }
+.rp-video { position: relative; aspect-ratio: 16 / 9; border: 1px solid var(--line); background: var(--bg-elev); }
+.rp-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.rp-two { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 4.5rem); }
+.rp-two p { color: var(--dim); margin-bottom: 1rem; max-width: 34rem; }
+.rp-two .rp-lede { color: var(--text); font-size: 1.05rem; }
+.rp-credits { list-style: none; }
+.rp-credits li { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--line); font-size: .95rem; }
+.rp-credits li:last-child { border-bottom: 1px solid var(--line); }
+.rp-credits span { color: var(--dim); font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; padding-top: .2rem; }
+.rp-credits strong { text-align: right; }
+.rp-lyrics { max-width: 40rem; }
+.rp-lyrics p { color: var(--dim); margin-bottom: 1.2rem; }
+.rp-lyrics .rp-tag { color: var(--text); font-weight: 800; letter-spacing: .14em; text-transform: uppercase; font-size: .75rem; margin-bottom: .3rem; }
+.rp-more { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; }
+.rp-more img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; transition: opacity .2s; }
+.rp-more a:hover img { opacity: .8; }
+.rp-more p { margin-top: .6rem; font-weight: 700; font-size: .9rem; }
+.rp-more small { color: var(--dim); font-size: .75rem; }
+.rp-back { margin-top: 2.4rem; }
+.rel-more { display: block; margin-top: 14px; padding: 12px; border-radius: 999px; background: var(--accent); color: #12100d; font-size: .78rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; text-decoration: none; }
+.rel-more:hover { filter: brightness(1.08); }
+@media (max-width: 760px) { .rp-hero, .rp-two { grid-template-columns: 1fr; } .rp-more { grid-template-columns: repeat(2, 1fr); } }
+.rp-genius { margin-top: 1.4rem; font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.rp-genius a { color: var(--accent); }

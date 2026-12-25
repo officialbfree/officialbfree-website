@@ -34,6 +34,7 @@ var SITE_CONTENT = null;
 
   function currentPage() {
     // Works with both /music.html and the short /music addresses Cloudflare uses.
+    if (/^\/music\/./.test(window.location.pathname)) return "music.html";   // release pages live under Music
     var p = window.location.pathname.split("/").pop();
     if (!p || p === "index") return "index.html";
     return p.indexOf(".html") !== -1 ? p : p + ".html";
@@ -369,7 +370,7 @@ var SITE_CONTENT = null;
       for (var i = 0; i < releases.length; i++) {
         var r = releases[i];
         cards += '<a class="discography-item' + (r.current ? " discography-current" : "") +
-          '" data-filter="' + r.type + '" data-i="' + i + '" href="' + r.url + '"' + linkAttrs(r.url) + ">" +
+          '" data-filter="' + r.type + '" data-i="' + i + '" href="/music/' + releaseSlug(r) + '">' +
           '<div class="discography-art"><img src="' + r.image + '" alt="' + r.title +
           ' cover art" loading="lazy"></div>' +
           '<p class="discography-name">' + r.title + "</p>" +
@@ -385,6 +386,8 @@ var SITE_CONTENT = null;
   /* Music page: clicking a release opens a pop-up with every platform it's on
      (and the music video if there is one). music.html#<slug> opens it directly,
      e.g. music.html#comfy-cozy. */
+  // Each release has its own page at /music/<slug> (built by tools/build_release_pages.py).
+  function releaseSlug(r) { return r.slug || String(r.title).toLowerCase().replace(/ø/g, "o").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
   var PLATFORM_ICONS = { "Apple Music": "apple-music", "Spotify": "spotify", "YouTube Music": "youtube-music",
     "SoundCloud": "soundcloud", "Deezer": "deezer", "Audiomack": "audiomack", "Qobuz": "music" };
   function setupReleasePopup(grid, releases) {
@@ -393,7 +396,7 @@ var SITE_CONTENT = null;
     pop.setAttribute("role", "dialog"); pop.setAttribute("aria-modal", "true"); pop.setAttribute("aria-label", "Listen");
     pop.innerHTML = '<div class="rel-shade"></div><div class="rel-card"><button type="button" class="rel-close" aria-label="Close">&times;</button>' +
       '<img class="rel-cover" alt=""><p class="rel-meta"></p><h2 class="rel-title"></h2><p class="rel-prompt">Choose your music service</p>' +
-      '<ul class="rel-list"></ul></div>';
+      '<ul class="rel-list"></ul><a class="rel-more" href="#">Full story, lyrics &amp; credits &rarr;</a></div>';
     document.body.appendChild(pop);
     var lastFocus = null;
     function slugOf(r) { return r.slug || String(r.title).toLowerCase().replace(/ø/g, "o").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
@@ -414,6 +417,7 @@ var SITE_CONTENT = null;
       if (filled(r.video)) rows += '<li class="rel-row rel-video"><span class="rel-service"><img src="assets/icons/youtube.svg" alt="" aria-hidden="true">Music video</span>' +
         '<a class="rel-btn" href="' + r.video + '"' + linkAttrs(r.video) + ">Watch</a></li>";
       pop.querySelector(".rel-list").innerHTML = rows;
+      pop.querySelector(".rel-more").href = "/music/" + slugOf(r);
       pop.hidden = false; document.body.classList.add("qv-open");
       if (!fromHash && history.replaceState) history.replaceState(null, "", "#" + slugOf(r));
       pop.querySelector(".rel-close").focus();
