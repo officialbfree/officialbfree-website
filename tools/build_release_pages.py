@@ -62,8 +62,21 @@ def releases(content):
                 cur[k] = m["current" + k[0].upper() + k[1:]]
         out.append(cur)
     out += [dict(r) for r in m.get("previousReleases", [])]
+    extras = {}
+    path = os.path.join(ROOT, "releases-extra.json")
+    if os.path.exists(path):
+        with open(path) as f:
+            for x in (json.load(f).get("releases") or []):
+                if x.get("release"):
+                    extras[x["release"]] = x
     for r in out:
         r["slug"] = slug_of(r)
+        x = extras.get(r["slug"], {})
+        for k in ("story", "lyrics", "genius"):
+            if (x.get(k) or "").strip():
+                r[k] = x[k]
+        if (x.get("producedBy") or "").strip():
+            r.setdefault("credits", {})["producedBy"] = x["producedBy"]
     return out
 
 
@@ -125,7 +138,7 @@ def page(r, all_rel, idx):
             '<div class="rp-video"><iframe src="https://www.youtube-nocookie.com/embed/%s" title="%s by B Free, official video" '
             'loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div></section>' % (vid, e(title)))
     sections.append(
-        '<section class="rp-sec rp-two"><div><p class="eyebrow">The Story</p><h2 class="display">About the %s</h2>%s</div>'
+        '<section class="rp-sec rp-two"><div class="rp-story"><p class="eyebrow">The Story</p><h2 class="display">About the %s</h2>%s</div>'
         '<div><p class="eyebrow">Credits</p><h2 class="display">Who made it</h2><ul class="rp-credits">%s</ul>%s</div></section>' % (
             "project" if is_album else "song", about, credits,
             "" if r.get("lyrics") else '<p class="rp-genius"><a href="%s" target="_blank" rel="noopener">Read the lyrics on Genius &rarr;</a></p>' % e(genius)))
@@ -188,7 +201,7 @@ def page(r, all_rel, idx):
 {ld}
   </script>
 </head>
-<body data-page="release">
+<body data-page="release" data-slug="{slug}">
   <a class="skip-link" href="/music/{slug}#main">Skip to content</a>
   <header class="site-header" id="site-header"></header>
 
@@ -208,6 +221,7 @@ def page(r, all_rel, idx):
 
     {sections}
 
+    <div id="rp-lyrics-slot"></div>
     <section class="rp-sec rp-last">
       <p class="eyebrow">Keep Listening</p>
       <h2 class="display">More from B Free</h2>
@@ -236,6 +250,17 @@ def write_sitemap(rel):
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n%s\n</urlset>\n' % "\n".join(rows))
 
 
+def sync_admin_options(rel):
+    path = os.path.join(ROOT, "admin", "config.yml")
+    with open(path) as f:
+        cfg = f.read()
+    opts = "\n".join('                  - { label: %s, value: "%s" }' % (json.dumps(clean_title(r["title"]) + (" (" + str(r.get("year")) + ")" if r.get("year") else "")), r["slug"]) for r in rel)
+    new = re.sub(r"(# RELEASE-OPTIONS-START).*?(\n[ \t]*# RELEASE-OPTIONS-END)", lambda m: m.group(1) + "\n" + opts + m.group(2), cfg, flags=re.S)
+    if new != cfg:
+        with open(path, "w") as f:
+            f.write(new)
+
+
 def current_version():
     with open(os.path.join(ROOT, "music.html")) as f:
         m = re.search(r"script\.js\?v=([\w-]+)", f.read())
@@ -258,4 +283,5 @@ if __name__ == "__main__":
         if old.endswith(".html") and old not in keep:
             os.remove(os.path.join(ROOT, "music", old))
     write_sitemap(rel)
+    sync_admin_options(rel)
     print("Built %d release pages in music/ and updated sitemap.xml" % len(rel))

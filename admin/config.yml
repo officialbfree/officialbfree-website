@@ -172,3 +172,66 @@ collections:
                   - { label: "TikTok", name: "tiktok", widget: "string" }
                   - { label: "YouTube", name: "youtube", widget: "string" }
               - { label: "Copyright Text", name: "copyright", widget: "string" }
+
+  - name: "release_pages"
+    label: "Release Pages (lyrics + story)"
+    files:
+      - file: "releases-extra.json"
+        label: "Lyrics & stories for each release"
+        name: "releases_extra"
+        fields:
+          - label: "Releases"
+            name: "releases"
+            widget: "list"
+            summary: "{{fields.release}}"
+            hint: "Add one entry per song. Pick the song, paste your lyrics and/or a 2-3 sentence story, then Publish. The song's page updates in about a minute."
+            fields:
+              - label: "Song / project"
+                name: "release"
+                widget: "select"
+                options:
+                  # RELEASE-OPTIONS-START
+                  - { label: "Know What I'm Saying", value: "know-what-im-saying" }
+                  - { label: "Comfy Cozy (2026)", value: "comfy-cozy" }
+                  - { label: "3 DAY (2025)", value: "3-day" }
+                  - { label: "Sentimiento (2025)", value: "sentimiento" }
+                  - { label: "Goodbye Freestyle (2025)", value: "goodbye-freestyle" }
+                  - { label: "Self Care (2025)", value: "self-care" }
+                  - { label: "Happy Freeday 2!! (2024)", value: "happy-freeday-2" }
+                  - { label: "Just Broke Up (2024)", value: "just-broke-up" }
+                  - { label: "Tinder (2024)", value: "tinder" }
+                  - { label: "Alien Gang Freestyle (2024)", value: "alien-gang-freestyle" }
+                  - { label: "Going In (2023)", value: "going-in-feat-prod-by-bert" }
+                  - { label: "Happy Freeday! (2023)", value: "happy-freeday" }
+                  - { label: "All On Me (2023)", value: "all-on-me" }
+                  - { label: "Ben Simmons (2023)", value: "ben-simmons-feat-prod-by-bert" }
+                  - { label: "H Town (2023)", value: "h-town" }
+                  - { label: "Free Agent (2023)", value: "free-agent" }
+                  - { label: "R\u00d8TC (2022)", value: "rotc" }
+                  - { label: "Kirby (2022)", value: "kirby" }
+                  - { label: "give you up (sorry) :( (2022)", value: "give-you-up-sorry" }
+                  - { label: "Then Some (2022)", value: "then-some" }
+                  - { label: "When It Matters (2022)", value: "when-it-matters" }
+                  - { label: "Bloom In A Dark Room (2021)", value: "bloom-in-a-dark-room" }
+                  - { label: "Dead or Alive (2021)", value: "dead-or-alive" }
+                  - { label: "Rage (2021)", value: "rage" }
+                  - { label: "Dangerous (2020)", value: "dangerous" }
+                  - { label: "B Free (2020)", value: "b-free-feat-naruto" }
+                  - { label: "Lost in Paradise (Deluxe) (2020)", value: "lost-in-paradise-deluxe" }
+                  - { label: "Teleport Me (2020)", value: "teleport-me-feat-jay-squared" }
+                  - { label: "Rap Game Hokage (2020)", value: "rap-game-hokage" }
+                  - { label: "Friday (2020)", value: "friday" }
+                  - { label: "I'm Ready (2019)", value: "i-m-ready" }
+                  - { label: "Rojo (2019)", value: "rojo" }
+                  - { label: "Let Me Know (2019)", value: "let-me-know" }
+                  - { label: "F**k All Yall (2019)", value: "f-k-all-yall" }
+                  - { label: "Momma's Carol (2019)", value: "momma-s-carol" }
+                  - { label: "Lost in Paradise (2019)", value: "lost-in-paradise" }
+                  - { label: "All Mine (2019)", value: "all-mine-feat-diggy" }
+                  - { label: "Platinum Plus (2018)", value: "platinum-plus" }
+                  - { label: "Motor City Menace (2018)", value: "motor-city-menace" }
+                  # RELEASE-OPTIONS-END
+              - { label: "Story (2-3 sentences about the song)", name: "story", widget: "text", required: false }
+              - { label: "Lyrics (put [Verse 1], [Chorus] etc. on their own lines, blank line between sections)", name: "lyrics", widget: "text", required: false }
+              - { label: "Other producers (leave blank for Prod. By Bert)", name: "producedBy", widget: "string", required: false }
+              - { label: "Genius link for this song (optional)", name: "genius", widget: "string", required: false }

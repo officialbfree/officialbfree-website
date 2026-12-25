@@ -1638,6 +1638,55 @@ var SITE_CONTENT = null;
     }
   }
 
+  /* Release pages (/music/<slug>): lyrics + story typed into the admin
+     ("Release Pages") show up right away, before the page is rebuilt. */
+  function renderReleaseExtras() {
+    var slug = document.body.getAttribute("data-slug");
+    if (!slug) return;
+    fetch("releases-extra.json", { cache: "no-cache" })
+      .then(function (res) { return res.ok ? res.json() : { releases: [] }; })
+      .then(function (data) {
+        var x = null, list = (data && data.releases) || [];
+        for (var i = 0; i < list.length; i++) if (list[i].release === slug) { x = list[i]; break; }
+        if (!x) return;
+        var col = document.querySelector(".rp-story");
+        if (col && filled(x.story) && !col.querySelector(".rp-story-text")) {
+          x.story.split(/\n\s*\n/).forEach(function (t) {
+            if (!t.trim()) return;
+            var p = document.createElement("p"); p.className = "rp-story-text"; p.textContent = t.trim(); col.appendChild(p);
+          });
+        }
+        if (filled(x.producedBy)) {
+          var rows = document.querySelectorAll(".rp-credits li");
+          for (var r = 0; r < rows.length; r++) {
+            var lab = rows[r].querySelector("span");
+            if (lab && /produced/i.test(lab.textContent)) rows[r].querySelector("strong").textContent = x.producedBy;
+          }
+        }
+        var slot = document.getElementById("rp-lyrics-slot");
+        if (slot && filled(x.lyrics) && !document.querySelector(".rp-lyrics")) {
+          var title = (document.querySelector(".rp-title") || {}).textContent || "";
+          var sec = document.createElement("section"); sec.className = "rp-sec";
+          sec.innerHTML = '<p class="eyebrow">Lyrics</p><h2 class="display"></h2><div class="rp-lyrics"></div>';
+          sec.querySelector("h2").textContent = title + " Lyrics";
+          var box = sec.querySelector(".rp-lyrics");
+          x.lyrics.trim().split(/\n\s*\n/).forEach(function (block) {
+            var lines = block.split("\n");
+            if (/^\[.*\]$/.test(lines[0].trim())) {
+              var tag = document.createElement("p"); tag.className = "rp-tag"; tag.textContent = lines.shift().trim(); box.appendChild(tag);
+            }
+            if (!lines.length) return;
+            var p = document.createElement("p");
+            lines.forEach(function (l, k) { if (k) p.appendChild(document.createElement("br")); p.appendChild(document.createTextNode(l)); });
+            box.appendChild(p);
+          });
+          slot.appendChild(sec);
+          var g = document.querySelector(".rp-genius"); if (g) g.remove();
+        }
+      })
+      .catch(function () {});
+  }
+
   function init() {
     captureAttribution();
     renderNav();
@@ -1648,6 +1697,7 @@ var SITE_CONTENT = null;
     if (page === "music") renderMusic();
     if (page === "store") renderStore();
     if (page === "about") renderAbout();
+    if (page === "release") renderReleaseExtras();
 
     setupSignup();
     setupContactForm();
