@@ -84,7 +84,11 @@
     <!-- Bio text comes from about.bio in content.json.
          The photo next to it comes from about.bioPhoto. -->
     <section class="about-bio reveal">
-      <p id="about-bio"></p>
+      <div class="bio-text">
+        <p id="about-bio"></p>
+        <!-- "As seen on" line comes from about.asSeenOn in content.json -->
+        <p class="as-seen-on" id="as-seen-on" hidden></p>
+      </div>
       <figure class="bio-photo" id="bio-photo" hidden></figure>
     </section>
 

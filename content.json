@@ -1041,7 +1041,13 @@
     }
   },
   "about": {
-    "bio": "B Free is a Detroit hip-hop and R&B artist who blends high-energy performance with melodic songwriting. Working alongside his brother and producer Prod. By Bert, he has built a catalog with 35M+ streams and views, appeared on Netflix's Rhythm + Flow, holds a writing credit on a record with J. Cole and Anderson .Paak, performed at SXSW and Movement, and partnered with the Detroit Pistons and Puma.",
+    "bio": "B Free is a Detroit hip-hop and R&B artist who blends high-energy performance with melodic songwriting. Working alongside his brother and producer Prod. By Bert, he has built a catalog with 35M+ streams and views, appeared on Netflix's Rhythm + Flow, holds a writing credit on a record with J. Cole and Anderson .Paak, performed at SXSW and Movement, had a freestyle featured by SiriusXM's Shade\u00a045, and partnered with the Detroit Pistons and Puma.",
+    "asSeenOn": [
+      { "label": "Netflix Rhythm + Flow" },
+      { "label": "SiriusXM Shade 45", "href": "https://www.instagram.com/reel/DhYP19fpUKK/" },
+      { "label": "SXSW" },
+      { "label": "Movement Detroit" }
+    ],
     "bioPhoto": "assets/press/polaroid-studio.jpg",
     "epkDownload": "assets/b-free-epk.pdf",
     "booking": {

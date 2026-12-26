@@ -957,6 +957,15 @@ var SITE_CONTENT = null;
     var bio = byId("about-bio");
     if (bio) bio.textContent = a.bio;
 
+    var seen = byId("as-seen-on");
+    if (seen && a.asSeenOn && a.asSeenOn.length) {
+      var esc = function (t) { return String(t).replace(/[&<>"]/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]; }); };
+      seen.innerHTML = '<span class="as-seen-label">As seen on</span> ' + a.asSeenOn.map(function (it) {
+        return it.href ? '<a href="' + esc(it.href) + '" target="_blank" rel="noopener">' + esc(it.label) + '</a>' : esc(it.label);
+      }).join(' <span class="as-seen-dot" aria-hidden="true">&middot;</span> ');
+      seen.hidden = false;
+    }
+
     var bioPhoto = byId("bio-photo");
     if (bioPhoto && filled(a.bioPhoto)) {
       // Opens full size in a new tab, same as the press photos.
