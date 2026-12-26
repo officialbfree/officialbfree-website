@@ -177,10 +177,10 @@ def page(r, all_rel, idx):
     return """<!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta charset="utf-8">
   <!-- Built by tools/build_release_pages.py from content.json. Edit content.json, then re-run it. -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-MJ7K2N85C2"></script>
-  <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-MJ7K2N85C2');</script>
-  <meta charset="utf-8">
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}(function(){{var z='';try{{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}}catch(e){{}}var us=!z||/^(US\/.+|Pacific\/Honolulu|America\/(New_York|Detroit|Chicago|Denver|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Metlakatla|Yakutat|Nome|Adak|Boise|Menominee|Indianapolis|Louisville|Puerto_Rico|Indiana\/.+|Kentucky\/.+|North_Dakota\/.+))$/.test(z),c=null;try{{c=localStorage.getItem('bfree-cookies')}}catch(e){{}}window.__bfreeNonUS=!us;window.__bfreeAsk=!us&&!c;window.__bfreeHold=!us&&c!=='yes';if(window.__bfreeHold)gtag('consent','default',{{ad_storage:'denied',analytics_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'}});}})();gtag('js',new Date());gtag('config','G-MJ7K2N85C2');</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <base href="/">
   <title>{page_title}</title>

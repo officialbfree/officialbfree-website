@@ -959,7 +959,7 @@ body.cart-open .cart-panel { transform: none; }
   font-size: 0.95rem;
   font-weight: 500;
   line-height: 1.7;
-  color: var(--muted, #bbb);
+  color: var(--dim);
 }
 .about-bio.has-photo .as-seen-on { font-size: 0.95rem; }
 .as-seen-label {
@@ -1504,3 +1504,22 @@ body.qv-open { overflow: hidden; }
 @media (max-width: 760px) { .rp-hero, .rp-two { grid-template-columns: 1fr; } .rp-more { grid-template-columns: repeat(2, 1fr); } }
 .rp-genius { margin-top: 1.4rem; font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 .rp-genius a { color: var(--accent); }
+
+/* ---------- legal: final-sale note, cookie notice, footer links ---------- */
+.cart-final-note { color: var(--dim); font-size: 0.75rem; text-align: center; margin-top: 0.35rem; }
+.cart-final-note a { color: inherit; text-decoration: underline; }
+button.footer-legal { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
+
+.cookie-bar {
+  position: fixed; left: 50%; bottom: clamp(0.75rem, 2.5vw, 1.5rem); transform: translateX(-50%);
+  z-index: 120; width: min(44rem, calc(100% - 1.5rem));
+  display: flex; align-items: center; gap: 1rem 1.4rem; flex-wrap: wrap; justify-content: space-between;
+  padding: 1rem 1.2rem; background: var(--bg-elev); color: var(--text);
+  border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+.cookie-bar p { flex: 1 1 18rem; margin: 0; font-size: 0.88rem; line-height: 1.5; }
+.cookie-bar a { color: inherit; text-decoration: underline; }
+.cookie-actions { display: flex; gap: 0.6rem; flex: 0 0 auto; }
+.cookie-actions .btn { padding: 0.65rem 1.1rem; font-size: 0.75rem; }
+body.has-cookie-bar .signup-tab { opacity: 0; pointer-events: none; }
+.cookie-actions .cookie-no { background: transparent; color: var(--text); }

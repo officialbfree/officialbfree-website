@@ -147,7 +147,10 @@ var SITE_CONTENT = null;
     footer.innerHTML =
       '<div class="footer-inner">' +
         '<p class="footer-ghost" aria-hidden="true">' + SITE_CONTENT.artistName + "</p>" +
-        '<p class="footer-copy">' + f.copyright + ' <a class="footer-legal" href="/privacy">Privacy Policy</a></p>' +
+        '<p class="footer-copy">' + f.copyright + ' <a class="footer-legal" href="/privacy">Privacy Policy</a>' +
+        ' <a class="footer-legal" href="/store-policy">Store Policy</a>' +
+        (window.__bfreeNonUS ? ' <button type="button" class="footer-legal footer-cookies">Cookie settings</button>' : "") +
+        "</p>" +
       "</div>";
   }
 
@@ -768,7 +771,8 @@ var SITE_CONTENT = null;
         "<dt>Sales tax</dt><dd>" + money(t.tax) + "</dd>" +
         '<dt class="cart-total">Total</dt><dd class="cart-total">' + money(t.total) + "</dd></dl>" +
         '<button type="button" class="btn btn-primary cart-checkout">Checkout</button>' +
-        '<p class="cart-pay-note">Secure checkout with PayPal or any debit/credit card.</p>';
+        '<p class="cart-pay-note">Secure checkout with PayPal or any debit/credit card.</p>' +
+        '<p class="cart-final-note">All sales are final. No returns or exchanges. See our <a href="/store-policy" target="_blank" rel="noopener">Store Policy</a>.</p>';
       var codeForm = foot.querySelector(".cart-code");
       if (codeForm) codeForm.addEventListener("submit", function (e) {
         e.preventDefault();
@@ -1421,11 +1425,22 @@ var SITE_CONTENT = null;
   function fullPhone(form) {
     var sel = form.querySelector(".signup-cc"), tel = form.querySelector(".signup-tel"), out = form.querySelector('input[name="Phone"]');
     if (!sel || !tel || !out) return true;
+    var box = form.querySelector(".signup-text-ok");
+    if (!tel.value.trim()) {                                   // phone is optional
+      out.value = ""; tel.setCustomValidity("");
+      if (box) { box.checked = false; box.setCustomValidity(""); }
+      return true;
+    }
     var c = countryRow(sel.value), digits = tel.value.replace(/\D/g, "");
     if (c && c[2] !== "1") digits = digits.replace(/^0+/, "");            // drop the local leading 0 (0917… -> 917…)
     if (c && c[2] === "1" && digits.length === 11 && digits[0] === "1") digits = digits.slice(1);
     if (digits.length < 6 || digits.length > 14) { tel.setCustomValidity("Please enter a valid phone number."); tel.reportValidity(); return false; }
     tel.setCustomValidity("");
+    if (box && !box.checked) {                                 // a number needs texting consent
+      box.setCustomValidity("Check this box to get texts, or leave the phone number blank.");
+      box.reportValidity(); return false;
+    }
+    if (box) box.setCustomValidity("");
     out.value = "+" + (c ? c[2] : "1") + " " + digits;
     return true;
   }
@@ -1437,7 +1452,7 @@ var SITE_CONTENT = null;
     }
     return '<div class="signup-phone">' +
         '<select class="signup-cc" aria-label="Country code">' + opts + "</select>" +
-        '<input type="tel" class="signup-tel" placeholder="Phone number" autocomplete="tel-national" required aria-label="Phone number">' +
+        '<input type="tel" class="signup-tel" placeholder="Phone (optional)" autocomplete="tel-national" aria-label="Phone number (optional)">' +
         '<input type="hidden" name="Phone">' +
       "</div>";
   }
@@ -1456,7 +1471,7 @@ var SITE_CONTENT = null;
     var cfg = signupCfg();
     if (!filled(cfg.code)) return;
     var page = document.body.getAttribute("data-page") || "";
-    if (page === "privacy") return;   // don't cover the policy with the pop-up
+    if (page === "privacy" || page === "store-policy") return;   // don't cover the policies with the pop-up
     var intl = !isUSVisitor() && cfg.intl ? cfg.intl : null;
     var wrap = document.createElement("div");
     wrap.className = "signup-modal" + (intl ? " is-intl" : "");
@@ -1480,13 +1495,13 @@ var SITE_CONTENT = null;
             '<input type="email" name="Email" placeholder="Email" autocomplete="email" required aria-label="Email">' +
             phoneFieldsHTML() +
           "</div>" +
-          '<label class="signup-consent"><input type="checkbox" name="Text and email consent" value="yes" required>' +
-            "<span>Yes, send me texts and emails from B Free. Recurring automated marketing messages to the number provided. " +
-            "Consent is not a condition of purchase. Msg &amp; data rates may apply. Reply STOP to opt out.</span></label>" +
+          '<label class="signup-consent"><input type="checkbox" class="signup-text-ok" name="Text and email consent" value="yes">' +
+            "<span>Text me too (optional). I agree to get recurring automated marketing texts from B Free at the number provided. " +
+            "Consent is not a condition of purchase. Msg frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help.</span></label>" +
           '<button type="submit" class="btn btn-primary signup-btn">' + (intl ? intl.button : "Unlock my discount") + "</button>" +
           '<p class="signup-error" hidden>Something went wrong. Please try again.</p>' +
           '<button type="button" class="signup-nothanks" data-close>No thanks</button>' +
-          '<p class="signup-legal">By signing up you agree to our <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p>' +
+          '<p class="signup-legal">By signing up you agree to get emails from B Free (unsubscribe anytime) and to our <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p>' +
         "</form>" +
         (intl
           ? '<div class="signup-done" hidden>' +
@@ -1600,6 +1615,47 @@ var SITE_CONTENT = null;
     });
   }
 
+  /* ---------- cookie notice (visitors outside the US only) ----------
+     The <head> tags hold Google Analytics + the Meta Pixel for non-US
+     visitors until they tap Accept. Choice is saved as "bfree-cookies". */
+  function setCookieChoice(yes) {
+    try { localStorage.setItem("bfree-cookies", yes ? "yes" : "no"); } catch (e) {}
+    if (yes) {
+      try { if (window.gtag) window.gtag("consent", "update", { ad_storage: "granted", analytics_storage: "granted", ad_user_data: "granted", ad_personalization: "granted" }); } catch (e) {}
+      try { if (window.fbq) window.fbq("consent", "grant"); } catch (e) {}
+    }
+    var bar = document.querySelector(".cookie-bar");
+    if (bar) bar.parentNode.removeChild(bar);
+    document.body.classList.remove("has-cookie-bar");
+  }
+  function showCookieBar() {
+    if (document.querySelector(".cookie-bar")) return;
+    var bar = document.createElement("div");
+    bar.className = "cookie-bar";
+    bar.setAttribute("role", "region");
+    bar.setAttribute("aria-label", "Cookie notice");
+    bar.innerHTML =
+      '<p>We use cookies to see how the site is used and to measure our ads. <a href="/privacy">Privacy Policy</a></p>' +
+      '<div class="cookie-actions">' +
+        '<button type="button" class="btn btn-ghost cookie-no">No thanks</button>' +
+        '<button type="button" class="btn btn-primary cookie-yes">Accept</button>' +
+      "</div>";
+    document.body.appendChild(bar);
+    document.body.classList.add("has-cookie-bar");
+    bar.querySelector(".cookie-yes").addEventListener("click", function () { setCookieChoice(true); });
+    bar.querySelector(".cookie-no").addEventListener("click", function () { setCookieChoice(false); });
+  }
+  function setupCookieNotice() {
+    if (window.__bfreeAsk) showCookieBar();
+    document.addEventListener("click", function (e) {
+      if (!e.target.closest || !e.target.closest(".footer-cookies")) return;
+      var was = null;
+      try { was = localStorage.getItem("bfree-cookies"); localStorage.removeItem("bfree-cookies"); } catch (x) {}
+      if (was === "yes") { location.reload(); return; }   // reload so tracking starts paused again
+      showCookieBar();
+    });
+  }
+
   function setupSignup() {
     buildSignupModal();
     var cfg = signupCfg();
@@ -1618,7 +1674,9 @@ var SITE_CONTENT = null;
         if (codeEl && cfg.code) codeEl.textContent = cfg.code;
         if (validCode(savedCode())) { form.hidden = true; done.hidden = false; }
         var telIn = form.querySelector(".signup-tel");
-        if (telIn) telIn.addEventListener("input", function () { telIn.setCustomValidity(""); });
+        var textOk = form.querySelector(".signup-text-ok");
+        if (telIn) telIn.addEventListener("input", function () { telIn.setCustomValidity(""); if (textOk) textOk.setCustomValidity(""); });
+        if (textOk) textOk.addEventListener("change", function () { textOk.setCustomValidity(""); });
         form.addEventListener("submit", function (e) {
           e.preventDefault();
           err.hidden = true;
@@ -1717,6 +1775,7 @@ var SITE_CONTENT = null;
     if (page === "about") renderAbout();
     if (page === "release") renderReleaseExtras();
 
+    setupCookieNotice();
     setupSignup();
     setupContactForm();
     setupPixelEvents();
