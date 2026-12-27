@@ -973,7 +973,7 @@ var SITE_CONTENT = null;
     var bioPhoto = byId("bio-photo");
     if (bioPhoto && filled(a.bioPhoto)) {
       // Opens full size in a new tab, same as the press photos.
-      bioPhoto.innerHTML = '<a href="' + a.bioPhoto + '" target="_blank" rel="noopener"><img src="' + a.bioPhoto + '" alt="' + SITE_CONTENT.artistName + '"></a>';
+      bioPhoto.innerHTML = '<a href="' + a.bioPhoto + '" target="_blank" rel="noopener"><img src="' + a.bioPhoto + '" alt="' + SITE_CONTENT.artistName + ', Detroit hip-hop and R&B artist"></a>';
       // Polaroid scans keep their whole white frame instead of being cropped.
       if (/polaroid/i.test(a.bioPhoto)) bioPhoto.classList.add("is-polaroid");
       bioPhoto.hidden = false;
@@ -988,7 +988,7 @@ var SITE_CONTENT = null;
         photos += '<figure class="press-photo reveal' + (/polaroid/i.test(a.pressPhotos[j]) ? " is-polaroid" : "") +
                   '"><a href="' + a.pressPhotos[j] +
                   '" target="_blank" rel="noopener"><img src="' + a.pressPhotos[j] +
-                  '" alt="' + SITE_CONTENT.artistName + " press photo " + (j + 1) + '" loading="lazy"></a></figure>';
+                  '" alt="' + SITE_CONTENT.artistName + ", Detroit hip-hop and R&B artist, press photo " + (j + 1) + '" loading="lazy"></a></figure>';
       }
       press.innerHTML = photos;
       // Wide (landscape) photos get a full-width spot instead of a vertical crop.
