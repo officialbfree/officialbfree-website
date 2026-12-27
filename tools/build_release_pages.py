@@ -20,6 +20,8 @@ SITE = "https://officialbfree.com"
 ARTIST_ID = SITE + "/#artist"
 DEFAULT_PRODUCER = "Prod. By Bert"
 GENIUS_ARTIST = "https://genius.com/artists/B-free-rapper"
+GENRES = {"comfy-cozy": ["Hip-Hop"]}  # songs that differ from the default below
+DEFAULT_GENRE = ["Hip-Hop", "R&B"]
 
 e = lambda s: html.escape(str(s or ""), quote=True)
 
@@ -115,7 +117,7 @@ def page(r, all_rel, idx):
         (", released in " + e(year)) if year else "")
     desc = re.sub("<[^>]+>", "", intro).replace("&amp;", "&") + " Stream it, watch the video, and see the credits."
 
-    facts = "".join("<li>%s</li>" % e(f) for f in [kind, "Hip-Hop / R&B", "Detroit, MI", year] if f)
+    facts = "".join("<li>%s</li>" % e(f) for f in [kind, " / ".join(GENRES.get(r["slug"], DEFAULT_GENRE)), "Detroit, MI", year] if f)
     streams = "".join(
         '<li><a class="stream-link" href="%s" target="_blank" rel="noopener">%s <span class="stream-arrow">&rarr;</span></a></li>' % (e(u), e(n))
         for n, u in links.items() if u)
@@ -163,7 +165,7 @@ def page(r, all_rel, idx):
         "@type": "MusicAlbum" if is_album else "MusicRecording",
         "@id": url + "#release", "name": title, "url": url, "image": r["image"],
         "byArtist": [{"@type": "MusicGroup", "@id": ARTIST_ID, "name": "B Free"}] + [{"@type": "MusicGroup", "name": a} for a in artist_list if a != "B Free"],
-        "genre": ["Hip-Hop", "R&B"], "sameAs": [u for u in links.values() if u],
+        "genre": GENRES.get(r["slug"], DEFAULT_GENRE), "sameAs": [u for u in links.values() if u],
     }
     if year and re.match(r"^\d{4}$", str(year)):
         ld["datePublished"] = str(year)
