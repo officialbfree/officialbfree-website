@@ -27,7 +27,12 @@ e = lambda s: html.escape(str(s or ""), quote=True)
 
 
 # YouTube upload dates (YYYY-MM-DD) for release-page video structured data; Google needs uploadDate.
-VIDEO_UPLOAD_DATES = {}
+VIDEO_UPLOAD_DATES = {
+    "3v9jFnB9-m4": "2026-08-01T08:00:49-07:00",
+    "Uj-Zg09h8fU": "2025-05-17T14:00:06-07:00",
+    "lWAsoFatIo0": "2025-03-17T15:00:06-07:00",
+    "TzUU74owZ0s": "2025-01-13T20:17:26-08:00",
+}
 
 
 def slug_of(r):
