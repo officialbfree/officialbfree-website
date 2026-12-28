@@ -26,6 +26,10 @@ DEFAULT_GENRE = ["Hip-Hop", "R&B"]
 e = lambda s: html.escape(str(s or ""), quote=True)
 
 
+# YouTube upload dates (YYYY-MM-DD) for release-page video structured data; Google needs uploadDate.
+VIDEO_UPLOAD_DATES = {}
+
+
 def slug_of(r):
     if r.get("slug"):
         return r["slug"]
@@ -172,8 +176,12 @@ def page(r, all_rel, idx):
     if is_album:
         ld["albumReleaseType"] = "https://schema.org/EPRelease" if kind.lower() == "ep" else "https://schema.org/AlbumRelease"
     if vid:
-        ld["subjectOf"] = {"@type": "VideoObject", "name": title + " (Official Video)", "embedUrl": "https://www.youtube.com/embed/" + vid,
+        ld["subjectOf"] = {"@type": "VideoObject", "name": title + " (Official Video)",
+                           "description": "Official music video for %s by %s." % (title, " & ".join(artist_list)),
+                           "embedUrl": "https://www.youtube.com/embed/" + vid,
                            "thumbnailUrl": "https://i.ytimg.com/vi/%s/hqdefault.jpg" % vid}
+        if VIDEO_UPLOAD_DATES.get(vid):
+            ld["subjectOf"]["uploadDate"] = VIDEO_UPLOAD_DATES[vid]
     page_title = "%s by %s | %s, Credits &amp; Stream" % (e(title), e(" & ".join(artist_list)), "Lyrics" if r.get("lyrics") else "Listen")
 
     return """<!DOCTYPE html>
