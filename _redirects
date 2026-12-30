@@ -3,3 +3,6 @@
 /yt/:video /music?utm_source=youtube&utm_medium=comment&utm_campaign=:video 302
 # Old merch link still posted around the web
 /shop /store 301
+# Collab titles cleaned up (Bert is a primary artist, not a feature)
+/music/going-in-feat-prod-by-bert /music/going-in 301
+/music/ben-simmons-feat-prod-by-bert /music/ben-simmons 301
